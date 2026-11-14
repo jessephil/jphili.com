@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Small Distance Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--parchment:#f5eedf;--parchment-dark:#ede3cc;--parchment-deeper:#d9cdb0;--ink:#2a2218;--ink-mid:#5a4e38;--ink-faint:#9a8e78;--gold:#8a6d2f;--gold-light:#c9a84c;--gold-pale:#f0e4c0;--border:rgba(138,109,47,0.25);--border-strong:rgba(138,109,47,0.5);}
+body{font-family:'DM Sans',sans-serif;background:var(--parchment);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.012) 2px,rgba(0,0,0,.012) 4px),repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(0,0,0,.008) 3px,rgba(0,0,0,.008) 6px);pointer-events:none;z-index:0;}
+nav{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:64px;background:var(--parchment);border-bottom:1px solid var(--border);}
+.nav-ornament{display:flex;align-items:center;gap:12px;}
+.nav-rule{width:32px;height:1px;background:var(--gold);opacity:.6;}
+.nav-name{font-family:'DM Serif Display',serif;font-size:15px;color:var(--ink);text-decoration:none;letter-spacing:.04em;}
+.nav-back{font-size:12px;color:var(--ink-mid);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.nav-back:hover{color:var(--gold);}
+.nav-back svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+.page{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:3rem 3rem 5rem;}
+.page-header{margin-bottom:2rem;}
+.page-eyebrow{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.page-title{font-family:'DM Serif Display',serif;font-size:32px;font-weight:400;margin-bottom:8px;}
+.page-subtitle{font-size:14px;color:var(--ink-mid);font-style:italic;max-width:560px;line-height:1.7;}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.card{background:var(--parchment-dark);border:1px solid var(--border);border-radius:12px;padding:1.5rem 1.75rem;margin-bottom:2.5rem;}
+.f{display:flex;flex-direction:column;gap:6px;}
+.res{background:var(--parchment);border:1px solid var(--border);border-radius:10px;padding:.7rem .9rem;}
+.controls{display:flex;gap:12px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.search{position:relative;flex:1;min-width:200px;}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--ink-faint);fill:none;stroke-width:1.75;pointer-events:none;}
+.search input{width:100%;padding:9px 12px 9px 32px;border:1px solid var(--border);border-radius:8px;background:var(--parchment-dark);font-family:inherit;font-size:14px;color:var(--ink);outline:none;}
+.search input:focus{border-color:var(--border-strong);}
+.table-wrap{border-radius:12px;border:1px solid var(--border);overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+thead th{background:var(--parchment-deeper);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mid);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;}
+thead th:hover{color:var(--gold);}
+tbody td{padding:10px 14px;border-bottom:.5px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--gold-pale);}
+tbody tr.hl td{background:var(--gold-pale);font-weight:500;}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.num small{font-size:11px;color:var(--ink-faint);font-weight:400;}
+.count{font-size:12px;color:var(--ink-faint);margin-top:10px;text-align:right;}
+.note{font-size:12px;color:var(--ink-faint);font-style:italic;margin-top:12px;}
+footer{position:relative;z-index:1;border-top:1px solid var(--border);background:var(--parchment-deeper);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.footer-name{color:var(--ink-mid);}.footer-year{color:var(--ink-faint);font-style:italic;}
+@media(max-width:640px){nav{padding:0 1.25rem;}.page{padding:2rem 1.25rem 4rem;}footer{padding:2rem 1.25rem;flex-direction:column;gap:6px;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-ornament"><div class="nav-rule"></div><a class="nav-name" href="index.html">Jesse Philippi</a><div class="nav-rule" style="background:linear-gradient(90deg,var(--gold),transparent);"></div></div>
+  <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Back</a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <p class="page-eyebrow">Reference Tool</p>
+    <h1 class="page-title">Small Distances</h1>
+    <p class="page-subtitle">Get a feel for tiny dimensions — from machining tolerances to hair, paper, cells, and atoms — in both millimeters and inches.</p>
+  </div>
+
+  <p class="section-label">Reference Table</p>
+  <div class="controls">
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="search" placeholder="Search entries…"></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th onclick="sortBy('name')">Description <span id="a-name">↕</span></th>
+        <th onclick="sortBy('mm')">mm <span id="a-mm">↑</span></th>
+        <th onclick="sortBy('mm')">inch</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="count" id="count"></p>
+  <p class="note">Biological and everyday sizes are typical values; real samples vary (human hair is roughly 20–180 µm).</p>
+</div>
+
+<footer><span class="footer-name">Jesse Philippi</span><span class="footer-year">&copy; 2026</span></footer>
+
+<script>
+// size in millimeters
+const data=[
+ {name:"Hydrogen atom (diameter)",mm:1e-7},
+ {name:"Water molecule",mm:2.75e-7},
+ {name:"DNA double helix (width)",mm:2e-6},
+ {name:"Typical virus (HIV ≈ 120 nm)",mm:1.2e-4},
+ {name:"Soap bubble wall",mm:3e-4},
+ {name:"Wavelength of visible light",mm:5.5e-4},
+ {name:"Machined finish, 32 µin Ra",mm:8.1e-4},
+ {name:"Mitochondrion",mm:1e-3},
+ {name:"E. coli bacterium (length)",mm:2e-3},
+ {name:"Spider silk strand",mm:3e-3},
+ {name:"Machined finish, 125 µin Ra",mm:3.2e-3},
+ {name:"Red blood cell",mm:7.5e-3},
+ {name:"Plastic food wrap",mm:0.01},
+ {name:"White blood cell",mm:0.012},
+ {name:"Aluminum foil",mm:0.016},
+ {name:"Pollen grain",mm:0.025},
+ {name:"Feeler gauge, 0.001 in",mm:0.0254},
+ {name:"Human skin cell",mm:0.03},
+ {name:"Human hair (typical)",mm:0.07},
+ {name:"Sheet of printer paper",mm:0.1},
+ {name:"Human egg cell",mm:0.12},
+ {name:"Paramecium",mm:0.2},
+ {name:"Grain of table salt",mm:0.3},
+ {name:"Mechanical pencil lead (0.5)",mm:0.5},
+ {name:"Medium sand grain",mm:0.5},
+ {name:"Fingernail thickness",mm:0.5},
+ {name:"Credit card thickness",mm:0.76},
+ {name:"US dime thickness",mm:1.35},
+ {name:"US penny thickness",mm:1.52},
+ {name:"1/16 inch",mm:1.5875},
+ {name:"US nickel thickness",mm:1.95},
+ {name:"Flea (length)",mm:2.5},
+];
+const tol=[
+ {name:"Gauge-block-level tolerance, ±0.0001 in",mm:0.00254},
+ {name:"Precision ground tolerance, ±0.0005 in",mm:0.0127},
+ {name:"Typical machining tolerance, ±0.001 in",mm:0.0254},
+ {name:"Typical machining tolerance, ±0.005 in",mm:0.127},
+];
+tol.forEach(t=>data.push(t));
+function fmt(v){
+  if(!isFinite(v))return'—';
+  if(v===0)return'0';
+  const a=Math.abs(v);
+  if(a<1e-3||a>=1e7){
+    const [m,e]=v.toExponential(2).split('e');
+    return m+' × 10'+String(parseInt(e,10)).replace(/[-\d]/g,c=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[c]));
+  }
+  if(a>=1000)return v.toLocaleString(undefined,{maximumFractionDigits:0});
+  return parseFloat(v.toPrecision(3)).toString();
+}
+
+let sortKey='mm',sortDir=1,query='';
+function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}render();}
+function render(){
+  let rows=data.filter(d=>d.name.toLowerCase().includes(query.toLowerCase()));
+  rows.sort((a,b)=>sortKey==='name'?sortDir*a.name.localeCompare(b.name):sortDir*(a.mm-b.mm));
+  document.getElementById('tbody').innerHTML=rows.length?rows.map(d=>
+    '<tr><td>'+d.name+'</td><td class="num">'+fmt(d.mm)+' <small>mm</small></td><td class="num">'+fmt(d.mm/25.4)+' <small>in</small></td></tr>'
+  ).join(''):'<tr><td colspan="3" style="text-align:center;padding:2rem;font-style:italic;color:var(--ink-faint)">No entries match your search.</td></tr>';
+  document.getElementById('count').textContent=rows.length===data.length?data.length+' entries':rows.length+' of '+data.length+' entries';
+  document.getElementById('a-name').textContent=sortKey==='name'?(sortDir===1?'↑':'↓'):'↕';
+  document.getElementById('a-mm').textContent=sortKey==='mm'?(sortDir===1?'↑':'↓'):'↕';
+}
+document.getElementById('search').addEventListener('input',e=>{query=e.target.value;render();});
+render();
+</script>
+</body>
+</html>

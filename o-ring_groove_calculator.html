@@ -201,10 +201,18 @@
   <p class="section-label">Application</p>
   <div class="app-tabs">
     <button class="app-tab active" id="app-static" onclick="setApp('static')">Static seal</button>
+    <button class="app-tab" id="app-face" onclick="setApp('face')">Static face seal</button>
     <button class="app-tab" id="app-recip" onclick="setApp('recip')">Dynamic — reciprocating</button>
     <button class="app-tab" id="app-rotary" onclick="setApp('rotary')">Dynamic — rotary</button>
   </div>
   <p class="app-note" id="app-note"></p>
+  <div class="field" id="media-row" style="display:none; max-width:320px; margin-bottom:1.5rem;">
+    <label>Sealed media</label>
+    <select id="face-media" onchange="recalc()">
+      <option value="liquid">Liquids</option>
+      <option value="gas">Vacuum / gases</option>
+    </select>
+  </div>
 
   <p class="section-label">O-Ring Size</p>
   <div class="inputs-card">
@@ -341,7 +349,7 @@
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin-top:10px;">Face seal glands are dimensioned differently from the radial grooves above — by the groove's outer diameter (for external pressure) or inner diameter (for internal pressure), each sized directly off the O-ring's mean OD or ID rather than a bore/rod diameter with a diametral clearance. This chart is included for reference only; it isn't wired into the calculator above since it needs that different dimensioning approach, not just a different squeeze target.</p>
+    <p class="field-note" style="margin-top:10px;">The calculator's Static face seal tab uses the midpoint of these ranges (groove width for liquids or vacuum/gas, per the Sealed media selector). Groove ID/OD placement and groove radii are not computed here — see the chart for the radius column and dimension the groove diameters from your O-ring ID/OD per ORD 5703.</p>
   </div>
 
   <div class="formula-card">
@@ -357,6 +365,9 @@
       <strong>Reciprocating seals</strong> now use Parker ORD 5703 Design Chart III (Industrial Reciprocating Seals, 1500 psi max) the same way — tabulated squeeze at the five standard cross-sections, interpolated between them. Groove width reuses Chart II's column, since ORD 5703 tabulates the same groove width for both static and reciprocating glands at a given cross-section.
     </p>
     <p style="font-size:13px; color:var(--ink-mid); margin-bottom:6px;">
+      <strong>Static face seals</strong> use ORD 5703 Design Chart I the same way (midpoint of the stated squeeze and width ranges, interpolated by cross-section), with groove width taken from the liquids or vacuum/gas column.
+    </p>
+    <p style="font-size:13px; color:var(--ink-mid); margin-bottom:6px;">
       <strong>Rotary seals</strong> are the one application here without a manufacturer chart to draw on — ORD 5703 doesn't include one. This calculator falls back to commonly cited industry guidance (5–10% squeeze, ~1.5&times; CS groove width) for rotary only. Treat that one as a starting point, not a substitute for your seal supplier's dynamic gland spec.
     </p>
     <div class="formula-vars">
@@ -366,7 +377,7 @@
       <span class="fvar">Target gland fill: ~75–90% (avoid &gt;90% — risks hydraulic lock/over-compression)</span>
     </div>
     <p class="source-note">
-      Sizes: SAE/ISO AS568 standard O-ring dimensions (inch series, dash 001–475). Squeeze/groove data for static and reciprocating seals: Parker O-Ring Dimension &amp; Seal Material Reference Guide, ORD 5703 (Design Charts II and III); the static numbers also appear in the Parker O-Ring Handbook, ORD 5700, Design Chart 4-2. Rotary squeeze/groove guidance: general industry practice, not a tabulated manufacturer chart. Cross-sections below 0.070" (dash 001–003) fall outside ORD 5703's gland charts and are clamped to the 0.070" values with a note — verify independently for those minis. This tool doesn't account for pressure-driven extrusion gaps, back-up rings, temperature de-rating, or fluid compatibility swell — check those separately for your application.
+      Sizes: SAE/ISO AS568 standard O-ring dimensions (inch series, dash 001–475). Squeeze/groove data for static and reciprocating seals: Parker O-Ring Dimension &amp; Seal Material Reference Guide, ORD 5703 (Design Charts I, II and III); the static numbers also appear in the Parker O-Ring Handbook, ORD 5700, Design Chart 4-2. Rotary squeeze/groove guidance: general industry practice, not a tabulated manufacturer chart. Cross-sections below 0.070" (dash 001–003) fall outside ORD 5703's gland charts and are clamped to the 0.070" values with a note — verify independently for those minis. This tool doesn't account for pressure-driven extrusion gaps, back-up rings, temperature de-rating, or fluid compatibility swell — check those separately for your application.
     </p>
   </div>
 </div>
@@ -399,6 +410,13 @@ const staticSqMid = [27,   20.5, 19.5, 18,   17.5]; // Design Chart II — Indus
 const staticSqMin = [22,   17,   16,   15,   15  ];
 const staticSqMax = [32,   24,   23,   21,   20  ];
 
+// Design Chart I — Face Seal Glands (width differs for liquids vs vacuum/gases)
+const faceSqMid   = [25.5, 25,   25,   25.5, 25  ];
+const faceSqMin   = [19,   20,   20,   21,   21  ];
+const faceSqMax   = [32,   30,   30,   30,   29  ];
+const faceWLiquid = [0.104,0.139,0.182,0.280,0.352];
+const faceWGas    = [0.0865,0.1225,0.161,0.2415,0.3115];
+
 const recipSqMid  = [20,   13.5, 12.5, 11,   13.5]; // Design Chart III — Industrial Reciprocating Seals (1500 psi max)
 const recipSqMin  = [15,   10,   9,    8,    11  ];
 const recipSqMax  = [25,   17,   16,   14,   16  ];
@@ -418,6 +436,8 @@ function interp(xs, ys, x) {
 const APP = {
   static: { label: 'Static seal', tabulated: true, sqMidArr: staticSqMid, sqMinArr: staticSqMin, sqMaxArr: staticSqMax,
     note: 'Parker ORD 5703 \u2014 Design Chart II (Industrial Static Seals): tabulated squeeze and groove width by cross-section.' },
+  face:   { label: 'Static face seal', tabulated: true, sqMidArr: faceSqMid, sqMinArr: faceSqMin, sqMaxArr: faceSqMax,
+    note: 'Parker ORD 5703 \u2014 Design Chart I (Face Seal Glands): tabulated squeeze and groove width; width depends on liquid vs vacuum/gas service.' },
   recip:  { label: 'Dynamic \u2014 reciprocating', tabulated: true, sqMidArr: recipSqMid, sqMinArr: recipSqMin, sqMaxArr: recipSqMax,
     note: 'Parker ORD 5703 \u2014 Design Chart III (Industrial Reciprocating Seals, 1500 psi max): tabulated squeeze; groove width shares Chart II\u2019s column.' },
   rotary: { label: 'Dynamic \u2014 rotary', tabulated: false, sqMid: 7.5, sqMin: 5, sqMax: 10, widthMult: 1.50,
@@ -518,8 +538,9 @@ function currentSize() {
 /* ══════════════════════════ Application tabs ══════════════════════════ */
 function setApp(app) {
   currentApp = app;
-  ['static','recip','rotary'].forEach(a => document.getElementById('app-'+a).classList.toggle('active', a===app));
+  ['static','face','recip','rotary'].forEach(a => document.getElementById('app-'+a).classList.toggle('active', a===app));
   document.getElementById('app-note').textContent = APP[app].note;
+  document.getElementById('media-row').style.display = app === 'face' ? '' : 'none';
   recalc();
 }
 
@@ -551,7 +572,9 @@ function recalc() {
     sqMid = interp(staticCS, a.sqMidArr, cs);
     sqMin = interp(staticCS, a.sqMinArr, cs);
     sqMax = interp(staticCS, a.sqMaxArr, cs);
-    width = interp(staticCS, gWidth, cs);
+    let wArr = gWidth;
+    if (currentApp === 'face') wArr = document.getElementById('face-media').value === 'gas' ? faceWGas : faceWLiquid;
+    width = interp(staticCS, wArr, cs);
     if (cs < staticCS[0] - 1e-9) {
       warn.style.display = 'block';
       warn.textContent = '\u26a0 CS = ' + fmt(cs,3) + '" is below ORD 5703\u2019s gland chart range (starts at 0.070"). Values are clamped to the 0.070" recommendation \u2014 verify independently for this mini cross-section.';

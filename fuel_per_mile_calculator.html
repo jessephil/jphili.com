@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuel Per Mile: Gas Car vs Electric Car</title>
+  <meta name="description" content="Compare the pounds of fuel burned per mile by a gasoline car and an electric car, using your state's electricity mix, power plant efficiency, grid losses and charging losses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --parchment: #f5eedf;
+      --parchment-dark: #ede3cc;
+      --parchment-deeper: #d9cdb0;
+      --ink: #2a2218;
+      --ink-mid: #5a4e38;
+      --ink-faint: #9a8e78;
+      --gold: #8a6d2f;
+      --gold-light: #c9a84c;
+      --gold-pale: #f0e4c0;
+      --warn-bg: #f6e3c8;
+      --warn-border: rgba(160,90,20,0.45);
+      --border: rgba(138,109,47,0.25);
+      --border-strong: rgba(138,109,47,0.5);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.008) 3px, rgba(0,0,0,0.008) 6px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: relative; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem; height: 64px;
+      background: var(--parchment);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-ornament { display: flex; align-items: center; gap: 12px; }
+    .nav-rule { width: 32px; height: 1px; background: var(--gold); opacity: 0.6; }
+    .nav-name { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; }
+    .nav-back { font-size: 12px; color: var(--ink-mid); text-decoration: none; letter-spacing: 0.03em; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+    .nav-back:hover { color: var(--gold); }
+    .nav-back svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .page { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 3rem 3rem 5rem; }
+    .page-header { margin-bottom: 2rem; }
+    .page-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .page-title { font-family: 'DM Serif Display', serif; font-size: 32px; font-weight: 400; margin-bottom: 8px; }
+    .page-subtitle { font-size: 14px; color: var(--ink-mid); font-style: italic; max-width: 600px; line-height: 1.7; }
+
+    .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 2rem 0 10px; }
+    .section-label:first-of-type { margin-top: 0; }
+
+    .card { background: var(--parchment-dark); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.75rem; margin-bottom: 1rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid2 .card { margin-bottom: 0; }
+    .card-title { font-family: 'DM Serif Display', serif; font-size: 18px; margin-bottom: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+    .field:last-child { margin-bottom: 0; }
+    .field > label, .lbl { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mid); }
+    .field-row { display: flex; gap: 8px; }
+    input[type=number], select {
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      font-family: inherit; font-size: 14px; color: var(--ink); background: var(--parchment);
+      outline: none; transition: border-color 0.2s; width: 100%; min-width: 0;
+    }
+    input[type=number]:focus, select:focus { border-color: var(--border-strong); }
+    .field-row select { width: auto; flex: 0 0 auto; max-width: 48%; }
+    .hint { font-size: 12px; color: var(--ink-faint); line-height: 1.5; }
+
+    .btn { padding: 8px 14px; font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-mid); background: transparent; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s; }
+    .btn:hover { background: var(--ink); color: var(--parchment); }
+    .check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-mid); margin-top: 12px; cursor: pointer; }
+    .check input { margin-top: 4px; accent-color: var(--gold); }
+
+    /* mix */
+    .mix-top { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+    .mix-top .field { flex: 1; min-width: 220px; margin-bottom: 0; }
+    .mixbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--parchment); margin-bottom: 10px; }
+    .mixbar span { display: block; height: 100%; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-mid); margin-bottom: 16px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .mix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mix-grid .field { margin-bottom: 0; }
+    .mix-total { font-size: 13px; color: var(--ink-mid); margin-top: 12px; }
+    .mix-total b { font-weight: 500; color: var(--ink); }
+
+    /* plant table */
+    .table-wrap { border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; background: var(--parchment-dark); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th { background: var(--parchment-deeper); font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mid); text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody td { padding: 9px 12px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table input[type=number] { padding: 6px 8px; font-size: 13px; text-align: right; width: 110px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; }
+    tfoot td { padding: 10px 12px; background: var(--parchment-deeper); font-weight: 500; }
+
+    /* results */
+    .hero { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .result-card { background: var(--gold-pale); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.1rem 1.25rem; }
+    .result-card .lbl { display: block; margin-bottom: 6px; }
+    .result-num { font-family: 'DM Serif Display', serif; font-size: 34px; line-height: 1.1; }
+    .result-unit { font-size: 13px; color: var(--ink-mid); font-style: italic; margin-left: 4px; }
+    .result-sub { font-size: 12px; color: var(--ink-mid); margin-top: 6px; }
+    .flow { display: flex; flex-direction: column; }
+    .flow-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--border); font-size: 14px; }
+    .flow-row:last-child { border-bottom: none; }
+    .flow-row .k { color: var(--ink-mid); }
+    .flow-row .v { font-variant-numeric: tabular-nums; text-align: right; }
+    .flow-row .v small { color: var(--ink-faint); font-size: 12px; margin-left: 6px; }
+    .flow-row.total .k, .flow-row.total .v { color: var(--ink); font-weight: 500; }
+
+    .banner { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 0.85rem 1.1rem; font-size: 13px; color: var(--ink); margin-bottom: 1rem; line-height: 1.55; }
+    .banner b { font-weight: 500; }
+    .banner[hidden] { display: none; }
+
+    .formula-card { background: var(--parchment-dark); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.75rem; font-size: 14px; }
+    .formula-card h3 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 18px; margin-bottom: 10px; }
+    .formula { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12.5px; background: var(--parchment); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0 14px; line-height: 1.7; overflow-x: auto; }
+    .formula-card ul { margin: 6px 0 14px 1.1rem; color: var(--ink-mid); }
+    .formula-card li { margin-bottom: 4px; }
+    .formula-card a { color: var(--gold); }
+    .src { font-size: 12px; color: var(--ink-faint); }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--parchment-deeper); padding: 2rem 3rem; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .footer-name { color: var(--ink-mid); }
+    .footer-year { color: var(--ink-faint); font-style: italic; }
+
+    @media (max-width: 760px) {
+      nav { padding: 0 1.25rem; }
+      .page { padding: 2rem 1.25rem 4rem; }
+      footer { padding: 2rem 1.25rem; flex-direction: column; gap: 6px; }
+      .grid2, .hero { grid-template-columns: 1fr; }
+      .mix-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-ornament">
+    <div class="nav-rule"></div>
+    <a class="nav-name" href="index.html">Jesse Philippi</a>
+    <div class="nav-rule" style="background: linear-gradient(90deg, var(--gold), transparent);"></div>
+  </div>
+  <a class="nav-back" href="index.html">
+    <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back
+  </a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <p class="page-eyebrow">Vehicle Engineering</p>
+    <h1 class="page-title">Fuel Per Mile: Gas Car vs Electric Car</h1>
+    <p class="page-subtitle">How many pounds of fuel are burned, at the pump or at the power plant, to drive one mile? Pick your state's electricity mix or build your own, then tune the plant, grid, charger and car efficiencies.</p>
+  </div>
+
+  <!-- RESULTS (top, live) -->
+  <p class="section-label">Result</p>
+  <div class="hero">
+    <div class="result-card"><span class="lbl">Gas car</span><div><span class="result-num" id="r-gas">—</span><span class="result-unit">lb / mile</span></div><div class="result-sub" id="r-gas-sub"></div></div>
+    <div class="result-card"><span class="lbl">Electric car</span><div><span class="result-num" id="r-ev">—</span><span class="result-unit">lb / mile</span></div><div class="result-sub" id="r-ev-sub"></div></div>
+    <div class="result-card"><span class="lbl">Electric burns</span><div><span class="result-num" id="r-ratio">—</span><span class="result-unit">of the gas car's fuel</span></div><div class="result-sub" id="r-ratio-sub"></div></div>
+  </div>
+  <div class="banner" id="banner-mix" hidden></div>
+  <div class="banner" id="banner-bio" hidden></div>
+
+  <!-- MIX -->
+  <p class="section-label">1 · Electricity fuel mix</p>
+  <div class="card">
+    <div class="mix-top">
+      <div class="field">
+        <label for="region">Region</label>
+        <select id="region"></select>
+      </div>
+      <button class="btn" id="btn-reset">Reset all inputs</button>
+    </div>
+    <div class="mixbar" id="mixbar"></div>
+    <div class="legend" id="legend"></div>
+    <div class="mix-grid" id="mix-grid"></div>
+    <p class="mix-total" id="mix-total"></p>
+    <p class="hint" style="margin-top:10px">State figures are 2024 net generation inside the state (EIA). Edit any percentage to build your own mix; the region switches to "Custom mix". Percentages that don't add to 100 are scaled to 100.</p>
+  </div>
+
+  <!-- PLANTS -->
+  <p class="section-label">2 · Power plants: fuel energy and cycle efficiency</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fuel</th>
+          <th class="num">Fuel energy<br>(kWh thermal / lb)</th>
+          <th class="num">Cycle efficiency<br>(%)</th>
+          <th class="num">Fuel per kWh<br>generated (lb)</th>
+        </tr>
+      </thead>
+      <tbody id="plant-body"></tbody>
+    </table>
+  </div>
+  <label class="check"><input type="checkbox" id="count-bio" /> <span>Count biomass (wood, trash, landfill gas) as fuel burned. Off by default, matching a spreadsheet that treats all renewables as zero-fuel.</span></label>
+  <p class="hint" style="margin-top:8px"><b>Cycle efficiency</b> is the electricity out divided by the fuel energy burned, from fuel to generator. Gas defaults to a mostly combined-cycle fleet (a gas turbine plus a steam turbine). Hydro, wind, solar and geothermal burn no fuel.</p>
+
+  <!-- GRID -->
+  <p class="section-label">3 · Grid and charging</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label for="td">Transmission and distribution loss (%)</label>
+        <input type="number" id="td" min="0" max="50" step="0.1" /></div>
+      <p class="hint">EIA: about 5% of delivered electricity in the US, 2018–2022.</p>
+    </div>
+    <div class="card">
+      <div class="field"><label for="chg">Charging efficiency, wall to battery (%)</label>
+        <input type="number" id="chg" min="30" max="100" step="0.5" /></div>
+      <p class="hint">Typical Level 1 and Level 2 charging is roughly 80–90%.</p>
+    </div>
+  </div>
+
+  <!-- VEHICLES -->
+  <p class="section-label">4 · The cars</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Gasoline car</div>
+      <div class="field"><label for="gas-eff">Fuel economy</label>
+        <div class="field-row">
+          <input type="number" id="gas-eff" min="0.1" step="any" />
+          <select id="gas-unit"><option value="mpg">mpg</option><option value="l100">L / 100 km</option></select>
+        </div></div>
+      <div class="field"><label for="gas-dens">Gasoline weight (lb / gallon)</label>
+        <input type="number" id="gas-dens" min="1" step="0.001" /></div>
+      <p class="hint">6.073 lb/gal is the standard figure at 60°F. E10 pump gasoline is slightly heavier.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Electric car</div>
+      <div class="field"><label for="ev-eff">Efficiency</label>
+        <div class="field-row">
+          <input type="number" id="ev-eff" min="0.01" step="any" />
+          <select id="ev-unit"><option value="mikwh">mi / kWh</option><option value="kwh100">kWh / 100 mi</option><option value="mpge">MPGe</option></select>
+        </div></div>
+      <div class="field"><label for="ev-basis">That figure is measured…</label>
+        <select id="ev-basis">
+          <option value="battery">At the battery (what the car's display shows)</option>
+          <option value="wall">At the wall (EPA label, includes charging loss)</option>
+        </select></div>
+    </div>
+  </div>
+
+  <!-- UPSTREAM -->
+  <p class="section-label">5 · Upstream fuel (optional)</p>
+  <div class="card">
+    <label class="check" style="margin-top:0"><input type="checkbox" id="count-up" /> <span>Include the fuel burned to produce each fuel: extraction, processing, refining and pipelines. Off by default, so the numbers count only fuel burned in the tank or at the power plant.</span></label>
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead>
+          <tr>
+            <th>Fuel</th>
+            <th class="num">Extra fuel burned upstream<br>(% of fuel delivered)</th>
+            <th class="num">Delivery efficiency<br>(%)</th>
+            <th>Basis</th>
+          </tr>
+        </thead>
+        <tbody id="up-body"></tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">Upstream energy comes from a mix of crude, gas, diesel and electricity, so these are energy-equivalent pounds. Leaked or vented methane and the energy to build plants, refineries and cars are not included.</p>
+  </div>
+
+  <!-- DETAIL RESULTS -->
+  <p class="section-label">Where the fuel goes</p>
+  <div class="card">
+    <div class="flow" id="flow"></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th class="num">Share</th>
+          <th class="num">Fuel per kWh generated (lb)</th>
+          <th class="num">Weighted (lb / kWh)</th>
+          <th class="num">Share of fuel pounds</th>
+        </tr>
+      </thead>
+      <tbody id="src-body"></tbody>
+      <tfoot><tr><td>Total at the power plant</td><td class="num" id="src-share"></td><td></td><td class="num" id="src-total"></td><td class="num">100%</td></tr></tfoot>
+    </table>
+  </div>
+
+  <p class="section-label">Over the life of a car</p>
+  <div class="card">
+    <div class="grid2" style="gap:12px;margin-bottom:14px">
+      <div class="field" style="margin-bottom:0"><label for="miles">Miles driven</label><input type="number" id="miles" min="1" step="1000" /></div>
+      <div class="field" style="margin-bottom:0"><label for="curb">Electric car weight (lb)</label><input type="number" id="curb" min="1" step="10" /></div>
+    </div>
+    <div class="flow" id="life"></div>
+  </div>
+
+  <!-- FORMULAS -->
+  <p class="section-label">Method and sources</p>
+  <div class="banner">
+    <b>Read this as a rough comparison.</b> A state's generation mix is not exactly what its homes receive: states import and export power, and the mix changes by hour and season. By default only fuel burned at the plant or in the tank is counted. Tick the upstream box in section 5 to add the fuel burned to extract, refine and move each fuel. That adds more on the gasoline side.
+  </div>
+  <div class="formula-card">
+    <h3>Formulas</h3>
+    <div class="formula">
+η = cycle efficiency = kWh of electricity out ÷ kWh of fuel energy in<br>
+fuel per kWh generated = 1 ÷ (fuel energy [kWh/lb] × η)<br>
+plant fuel = Σ ( source share × fuel per kWh generated )   [× (1 + upstream %) per fuel, if included]<br>
+fuel at meter = plant fuel ÷ (1 − T&amp;D loss)<br>
+fuel into battery = fuel at meter ÷ charging efficiency<br>
+EV lb/mile = fuel into battery ÷ mi per kWh (battery)   [or fuel at meter ÷ mi per kWh (wall)]<br>
+gas lb/mile = lb per gallon ÷ mpg   [× (1 + gasoline upstream %), if included]
+    </div>
+    <h3>Defaults and where they come from</h3>
+    <ul>
+      <li>Generation by state and fuel: EIA historical state data, 2024 net generation, as compiled in <a href="https://en.wikipedia.org/wiki/List_of_U.S._states_by_electricity_production" target="_blank" rel="noopener">Wikipedia's list of U.S. states by electricity production</a>. Sources with negative values (pumped-storage hydro) are set to zero. Small "other" sources are not listed, so shares are of the listed sources.</li>
+      <li>Cycle efficiencies come from EIA heat rates (efficiency = 3,412.14 Btu/kWh ÷ heat rate): <a href="https://www.eia.gov/electricity/annual/html/epa_08_01.html" target="_blank" rel="noopener">Electric Power Annual Table 8.1</a> (average operating) and <a href="https://www.eia.gov/electricity/annual/html/epa_08_02.html" target="_blank" rel="noopener">Table 8.2</a> (tested). Defaults: gas 44.9% (mostly combined cycle), coal 32.5%, petroleum 31.6%, nuclear 32.6%, biomass 22.7% (estimate).</li>
+      <li>Fuel energy: natural gas 53.6 MJ/kg, heating oil 46.2 MJ/kg (energy reference tables); coal about 9,300 Btu/lb (typical power-plant coal, estimate); biomass about 3 kWh/kg blended (estimate). Nuclear is about 1.2 million kWh thermal per kg of fuel (about 50 GWd/t burnup). Efficiencies and fuel energies are on a higher-heating-value basis.</li>
+      <li>Upstream fuel: Argonne's GREET model combines the energy use of each upstream stage (<a href="https://publications.anl.gov/anlpubs/2011/01/69026.pdf" target="_blank" rel="noopener">refinery energy use</a>; GREET assumes 98% energy efficiency for conventional crude recovery). Natural gas: <a href="https://www.energy.gov/sites/default/files/2022-10/3-4_Transmission_Natural_Gas_Demand_Paper.pdf" target="_blank" rel="noopener">DOE</a> puts lease, plant and pipeline fuel at about 8.5% of throughput, which is 9.3% extra gas. Nuclear: <a href="https://world-nuclear.org/information-library/energy-and-the-environment/energy-return-on-investment" target="_blank" rel="noopener">life-cycle energy inputs are about 4% of output</a>, mostly plant construction, so fuel pounds are negligible. Gasoline (22%, roughly 82% well-to-pump, refining at about 85% is an estimate), coal (3%), petroleum for power plants (20%) and biomass (10%) are rough estimates; edit them.</li>
+      <li>Transmission and distribution loss: <a href="https://www.eia.gov/tools/faqs/faq.php?id=105" target="_blank" rel="noopener">EIA FAQ 105</a>.</li>
+      <li>EPA labels (<a href="https://www.fueleconomy.gov" target="_blank" rel="noopener">fueleconomy.gov</a>) are measured at the wall, so they include charging loss. For example, 28 kWh per 100 mi at the wall is about 4.2 mi/kWh at the battery with 85% charging.</li>
+    </ul>
+    <p class="src">Gasoline weight 6.073 lb/gal at 60°F. 1 kg = 2.20462 lb. 1 gal gasoline = 33.7 kWh for MPGe.</p>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-name">Jesse Philippi</span>
+  <span class="footer-year">&copy; 2026</span>
+</footer>
+
+<script>
+/* ============================ DATA ============================ */
+// 2024 net generation by state, TWh: [gas, coal, nuclear, wind, hydro, solar, bio, oil, geo]
+const STATE_DATA = {"United States":[1881.0,652.0,782.0,452.0,237.0,220.0,46.0,15.0,15.0],"Texas":[296.0,66.0,39.0,124.0,0.78,41.0,0.92,0.23,0.0],"Florida":[205.0,8.0,29.0,0.0,0.18,19.0,3.0,0.81,0.0],"Pennsylvania":[144.0,13.0,75.0,3.3,1.8,1.1,1.5,0.09,0.0],"California":[88.0,0.25,18.0,16.0,29.0,48.0,4.7,0.06,11.0],"Illinois":[30.0,27.0,99.0,25.0,0.07,3.0,0.22,0.02,0.0],"Alabama":[65.0,21.0,44.0,0.0,8.4,1.3,3.3,0.01,0.0],"Ohio":[86.0,30.0,18.0,2.8,0.47,4.0,0.29,1.1,0.0],"Georgia":[57.0,18.0,48.0,0.0,2.2,9.2,5.4,0.24,0.0],"North Carolina":[56.0,17.0,43.0,0.53,4.8,12.0,1.5,0.16,0.0],"New York":[62.0,0.0,27.0,6.0,28.0,3.1,1.6,0.31,0.0],"Michigan":[57.0,26.0,26.0,9.8,0.28,1.9,1.9,1.5,0.0],"Arizona":[55.0,9.8,32.0,2.5,5.3,11.0,0.02,0.03,0.0],"Virginia":[61.0,2.0,29.0,0.05,-0.28,7.0,3.4,0.2,0.0],"Washington":[18.0,2.8,10.0,8.9,61.0,0.44,1.1,0.04,0.0],"South Carolina":[23.0,17.0,54.0,0.0,2.2,2.9,1.8,0.11,0.0],"Louisiana":[77.0,3.7,15.0,0.0,0.89,1.2,2.0,0.05,0.0],"Indiana":[42.0,41.0,0.0,10.0,0.38,3.1,0.18,0.12,0.0],"Oklahoma":[48.0,6.1,0.0,38.0,1.5,0.31,0.09,0.03,0.0],"Mississippi":[60.0,3.3,11.0,0.35,0.0,1.7,1.3,0.01,0.0],"Tennessee":[16.0,17.0,32.0,0.01,8.3,1.1,0.47,0.12,0.0],"Iowa":[9.8,14.0,0.0,44.0,1.0,0.67,0.22,0.05,0.0],"Kentucky":[17.0,45.0,0.0,0.0,4.1,0.28,0.39,0.06,0.0],"Missouri":[9.1,39.0,11.0,6.8,1.2,0.21,0.11,0.15,0.0],"Wisconsin":[26.0,21.0,10.0,2.0,2.1,2.9,1.1,0.07,0.0],"Oregon":[25.0,0.0,0.0,9.5,27.0,2.0,1.1,0.01,0.17],"Arkansas":[25.0,16.0,15.0,0.0,3.2,2.3,0.79,0.05,0.0],"New Jersey":[30.0,0.0,28.0,0.02,-0.23,1.6,0.66,0.03,0.0],"Colorado":[18.0,16.0,0.0,18.0,1.7,4.9,0.09,0.04,0.0],"Minnesota":[16.0,11.0,12.0,15.0,0.87,2.3,1.2,0.02,0.0],"Kansas":[5.3,13.0,9.2,30.0,0.02,0.12,0.06,0.1,0.0],"West Virginia":[3.8,43.0,0.0,2.0,1.4,0.19,0.01,0.12,0.0],"Nevada":[25.0,2.3,0.0,0.32,1.6,12.0,0.05,0.01,3.9],"Connecticut":[26.0,0.0,17.0,0.01,0.37,0.48,0.55,0.02,0.0],"North Dakota":[2.5,23.0,0.0,15.0,2.1,0.0,0.0,0.04,0.0],"Wyoming":[5.8,24.0,0.0,9.0,1.0,0.42,0.0,0.05,0.0],"New Mexico":[12.0,8.4,0.0,15.0,0.15,4.3,0.03,0.0,0.03],"Nebraska":[1.4,16.0,6.1,12.0,1.2,0.2,0.08,0.05,0.0],"Maryland":[14.0,2.5,15.0,0.56,1.8,1.0,0.33,0.21,0.0],"Utah":[12.0,16.0,0.0,0.75,0.76,5.3,0.07,0.03,0.45],"Montana":[1.0,9.8,0.0,5.8,9.2,0.37,0.03,0.39,0.0],"Massachusetts":[16.0,0.0,0.0,0.17,0.4,2.1,0.93,0.18,0.0],"South Dakota":[2.3,1.6,0.0,12.0,4.6,0.34,0.02,0.02,0.0],"Idaho":[6.3,0.0,0.0,3.0,9.2,1.0,0.4,0.0,0.09],"New Hampshire":[4.4,0.22,9.7,0.44,1.4,0.0,0.66,0.05,0.0],"Maine":[6.4,0.03,0.0,2.4,2.9,0.95,1.6,0.06,0.0],"Rhode Island":[8.8,0.0,0.0,0.18,0.0,0.6,0.2,0.01,0.0],"Hawaii":[0.0,0.0,0.0,0.66,0.1,0.7,0.22,7.1,0.26],"Alaska":[3.1,0.75,0.0,0.12,1.7,0.01,0.04,0.92,0.0],"Delaware":[4.2,0.14,0.0,0.0,0.0,0.17,0.04,0.02,0.0],"Vermont":[0.0,0.0,0.0,0.36,1.3,0.22,0.4,0.0,0.0],"DC":[0.1,0.0,0.0,0.0,0.0,0.03,0.06,0.0,0.0]};
+
+/* ============================ ENGINE (pure, tested in Node) ============================ */
+const BTU_PER_KWH = 3412.14;
+const LB_PER_KG = 2.20462;
+const KWH_PER_GAL = 33.7;
+
+const SOURCES = [
+  { id: 'gas',     label: 'Natural gas',   fuel: true,  color: '#b8862b' },
+  { id: 'coal',    label: 'Coal',          fuel: true,  color: '#2a2218' },
+  { id: 'nuclear', label: 'Nuclear',       fuel: true,  color: '#5f7a4f' },
+  { id: 'oil',     label: 'Petroleum',     fuel: true,  color: '#7a5a3a' },
+  { id: 'bio',     label: 'Biomass',       fuel: true,  color: '#8a8f4a' },
+  { id: 'hydro',   label: 'Hydro',         fuel: false, color: '#3f6f86' },
+  { id: 'wind',    label: 'Wind',          fuel: false, color: '#8fb0b8' },
+  { id: 'solar',   label: 'Solar',         fuel: false, color: '#e3c46a' },
+  { id: 'geo',     label: 'Geothermal',    fuel: false, color: '#a4663a' },
+];
+const STATE_ORDER = ['gas','coal','nuclear','wind','hydro','solar','bio','oil','geo'];
+
+// defaults: hr = heat rate Btu/kWh (HHV); e = fuel energy kWh thermal per lb
+const DEFAULT_FUELS = {
+  gas:     { hr: 7600,  e: 14.8889 / LB_PER_KG },
+  coal:    { hr: 10500, e: 9300 / BTU_PER_KWH },
+  nuclear: { hr: 10459, e: 1200000 / LB_PER_KG },
+  oil:     { hr: 10800, e: 12.8333 / LB_PER_KG },
+  bio:     { hr: 15000, e: 3.0 / LB_PER_KG },
+};
+
+// extra fuel burned upstream, % of fuel delivered (extraction, processing, refining, pipelines)
+const DEFAULT_UPSTREAM = { gasoline: 22, gas: 9.3, coal: 3, oil: 20, nuclear: 0, bio: 10 };
+
+function mixFromState(name) {
+  const v = STATE_DATA[name];
+  const mix = {};
+  let tot = 0;
+  STATE_ORDER.forEach((k, i) => { const x = Math.max(v[i], 0); mix[k] = x; tot += x; });
+  STATE_ORDER.forEach(k => { mix[k] = tot > 0 ? 100 * mix[k] / tot : 0; });
+  return mix;
+}
+
+// mixPct: {id: percent}; fuels: {id:{hr,e}}; returns full chain
+function computeChain(p) {
+  const up = (p.includeUpstream && p.upstream) ? p.upstream : {};
+  let sum = 0;
+  SOURCES.forEach(s => { sum += Math.max(p.mixPct[s.id] || 0, 0); });
+  const rows = [];
+  let plant = 0;
+  SOURCES.forEach(s => {
+    const share = sum > 0 ? Math.max(p.mixPct[s.id] || 0, 0) / sum : 0;
+    let eta = null, lbPerKwh = 0;
+    if (s.fuel) {
+      const f = p.fuels[s.id];
+      eta = BTU_PER_KWH / f.hr;
+      const counted = s.id !== 'bio' || p.countBio;
+      lbPerKwh = counted ? (1 / (f.e * eta)) * (1 + (up[s.id] || 0)) : 0;
+    }
+    const weighted = share * lbPerKwh;
+    plant += weighted;
+    rows.push({ id: s.id, label: s.label, fuel: s.fuel, share, eta, lbPerKwh, weighted });
+  });
+  rows.forEach(r => { r.pctOfFuel = plant > 0 ? r.weighted / plant : 0; });
+  const meter = plant / (1 - p.tdLoss);
+  const battery = meter / p.chargeEff;
+  const evLbPerMile = p.evBasis === 'wall' ? meter / p.evMilesPerKwh : battery / p.evMilesPerKwh;
+  const evBatteryMiPerKwh = p.evBasis === 'wall' ? p.evMilesPerKwh / p.chargeEff : p.evMilesPerKwh;
+  const evWallMiPerKwh = p.evBasis === 'wall' ? p.evMilesPerKwh : p.evMilesPerKwh * p.chargeEff;
+  const gasLbPerMile = (p.gasLbPerGal / p.gasMpg) * (1 + (up.gasoline || 0));
+  return { rows, plant, meter, battery, evLbPerMile, gasLbPerMile, evBatteryMiPerKwh, evWallMiPerKwh,
+           ratio: evLbPerMile / gasLbPerMile, mixSum: sum };
+}
+
+function toCanonicalEv(v, unit) { return unit === 'kwh100' ? 100 / v : unit === 'mpge' ? v / KWH_PER_GAL : v; }
+function fromCanonicalEv(mi, unit) { return unit === 'kwh100' ? 100 / mi : unit === 'mpge' ? mi * KWH_PER_GAL : mi; }
+function toCanonicalGas(v, unit) { return unit === 'l100' ? 235.215 / v : v; }
+function fromCanonicalGas(mpg, unit) { return unit === 'l100' ? 235.215 / mpg : mpg; }
+/* ============================ END ENGINE ============================ */
+
+/* ============================ UI ============================ */
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 4) => (isFinite(x) ? x.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+const fmtSig = (x, n = 4) => (isFinite(x) ? Number(x.toPrecision(n)).toLocaleString(undefined, { maximumFractionDigits: 6 }) : '—');
+const KG = 1 / LB_PER_KG;
+
+const UPSTREAM_ROWS = [
+  { id: 'gasoline', label: 'Gasoline (gas car)',     basis: 'Crude recovery 98% and refining about 85%: roughly 82% well-to-pump' },
+  { id: 'gas',      label: 'Natural gas',            basis: 'DOE: lease, plant and pipeline fuel about 8.5% of throughput' },
+  { id: 'coal',     label: 'Coal',                   basis: 'Estimate: mining and rail' },
+  { id: 'oil',      label: 'Petroleum (power plants)', basis: 'Estimate: similar to gasoline' },
+  { id: 'nuclear',  label: 'Nuclear',                basis: 'Fuel-cycle energy is tiny next to the fuel pounds; plant construction dominates' },
+  { id: 'bio',      label: 'Biomass',                basis: 'Rough guess: harvest, chipping, trucking' },
+];
+
+const state = {
+  fuels: JSON.parse(JSON.stringify(DEFAULT_FUELS)),
+  upstream: Object.assign({}, DEFAULT_UPSTREAM),
+  evMi: 4.0,          // canonical mi/kWh in the chosen basis
+  gasMpg: 28,
+};
+
+function buildStatics() {
+  // region select
+  const sel = $('region');
+  const names = Object.keys(STATE_DATA).filter(n => n !== 'United States').sort();
+  sel.innerHTML = '<option value="United States">United States (average)</option>' +
+    names.map(n => `<option value="${n}">${n === 'DC' ? 'District of Columbia' : n}</option>`).join('') +
+    '<option value="__custom">Custom mix</option>';
+  // mix inputs
+  $('mix-grid').innerHTML = SOURCES.map(s =>
+    `<div class="field"><label for="mix-${s.id}"><i class="dot" style="background:${s.color};margin-right:6px"></i>${s.label} (%)</label>
+     <input type="number" id="mix-${s.id}" min="0" step="0.1" data-mix="${s.id}" /></div>`).join('');
+  $('legend').innerHTML = SOURCES.map(s => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join('');
+  // upstream rows
+  $('up-body').innerHTML = UPSTREAM_ROWS.map(r =>
+    `<tr><td>${r.label}</td>
+      <td class="num"><input type="number" id="up-${r.id}" min="0" max="500" step="0.1" data-up="${r.id}" /></td>
+      <td class="num" id="upeff-${r.id}"></td>
+      <td style="color:var(--ink-mid);font-size:13px">${r.basis}</td></tr>`).join('');
+  // plant rows
+  $('plant-body').innerHTML = SOURCES.filter(s => s.fuel).map(s =>
+    `<tr><td><i class="dot" style="background:${s.color}"></i>${s.label}</td>
+      <td class="num"><input type="number" id="e-${s.id}" min="0" step="any" data-e="${s.id}" /></td>
+      <td class="num"><input type="number" id="eta-${s.id}" min="1" max="100" step="0.1" data-eta="${s.id}" /></td>
+      <td class="num" id="lbkwh-${s.id}"></td></tr>`).join('');
+}
+
+function syncUpstreamInputs() {
+  UPSTREAM_ROWS.forEach(r => {
+    $('up-' + r.id).value = state.upstream[r.id];
+    $('upeff-' + r.id).textContent = fmt(100 / (1 + state.upstream[r.id] / 100), 1);
+  });
+}
+function setMixInputs(mix) {
+  SOURCES.forEach(s => { $('mix-' + s.id).value = (Math.round(mix[s.id] * 100) / 100); });
+}
+function readMix() {
+  const m = {};
+  SOURCES.forEach(s => { const v = parseFloat($('mix-' + s.id).value); m[s.id] = isFinite(v) ? v : 0; });
+  return m;
+}
+function syncFuelInputs() {
+  SOURCES.filter(s => s.fuel).forEach(s => {
+    const f = state.fuels[s.id];
+    $('e-' + s.id).value = Number(f.e.toPrecision(5));
+    $('eta-' + s.id).value = (Math.round(1000 * BTU_PER_KWH / f.hr) / 10);
+  });
+}
+function syncVehicleInputs() {
+  $('gas-eff').value = Number(fromCanonicalGas(state.gasMpg, $('gas-unit').value).toPrecision(5));
+  $('ev-eff').value = Number(fromCanonicalEv(state.evMi, $('ev-unit').value).toPrecision(5));
+}
+
+function resetAll() {
+  state.fuels = JSON.parse(JSON.stringify(DEFAULT_FUELS));
+  $('region').value = 'Connecticut';
+  setMixInputs(mixFromState('Connecticut'));
+  $('count-bio').checked = false;
+  $('td').value = 5; $('chg').value = 85;
+  $('gas-unit').value = 'mpg'; $('ev-unit').value = 'mikwh';
+  state.gasMpg = 28; $('gas-dens').value = 6.073;
+  state.evMi = 4.0; $('ev-basis').value = 'battery';
+  $('miles').value = 200000; $('curb').value = 3680;
+  state.upstream = Object.assign({}, DEFAULT_UPSTREAM); $('count-up').checked = false;
+  syncFuelInputs(); syncVehicleInputs(); syncUpstreamInputs(); update();
+}
+
+function readParams() {
+  const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+  return {
+    mixPct: readMix(), fuels: state.fuels, countBio: $('count-bio').checked,
+    includeUpstream: $('count-up').checked,
+    upstream: Object.fromEntries(Object.entries(state.upstream).map(([k, v]) => [k, Math.max(v, 0) / 100])),
+    tdLoss: Math.min(Math.max(num('td', 5), 0), 50) / 100,
+    chargeEff: Math.min(Math.max(num('chg', 85), 30), 100) / 100,
+    evMilesPerKwh: state.evMi, evBasis: $('ev-basis').value,
+    gasMpg: state.gasMpg, gasLbPerGal: num('gas-dens', 6.073),
+  };
+}
+
+function update() {
+  const p = readParams();
+  const R = computeChain(p);
+
+  // mix bar + total
+  $('mixbar').innerHTML = SOURCES.map(s => {
+    const r = R.rows.find(x => x.id === s.id);
+    return r.share > 0 ? `<span style="width:${(100 * r.share).toFixed(2)}%;background:${s.color}" title="${s.label}: ${(100 * r.share).toFixed(1)}%"></span>` : '';
+  }).join('');
+  const off = Math.abs(R.mixSum - 100) > 0.05;
+  $('mix-total').innerHTML = `Total: <b>${fmt(R.mixSum, 1)}%</b>` + (off ? ' (scaled to 100% for the calculation)' : '');
+  const bm = $('banner-mix');
+  if (R.mixSum <= 0) { bm.hidden = false; bm.innerHTML = '<b>Enter a fuel mix.</b> All percentages are zero.'; }
+  else if (off) { bm.hidden = false; bm.innerHTML = `<b>The mix adds to ${fmt(R.mixSum, 1)}%, not 100%.</b> It is scaled to 100% so the results stay meaningful.`; }
+  else bm.hidden = true;
+
+  // biomass banner
+  const bio = R.rows.find(x => x.id === 'bio');
+  const bb = $('banner-bio');
+  if (bio.share > 0.005 && !p.countBio) {
+    bb.hidden = false;
+    const withBio = computeChain(Object.assign({}, p, { countBio: true }));
+    bb.innerHTML = `<b>Biomass is ${fmt(100 * bio.share, 1)}% of this mix and is counted as zero fuel.</b> If wood, trash and landfill gas are counted as fuel burned, the electric car goes from ${fmt(R.evLbPerMile)} to ${fmt(withBio.evLbPerMile)} lb/mile.`;
+  } else bb.hidden = true;
+
+  // plant table
+  R.rows.filter(r => r.fuel).forEach(r => {
+    $('lbkwh-' + r.id).textContent = (r.id === 'bio' && !p.countBio) ? 'not counted' : fmt(r.lbPerKwh, r.id === 'nuclear' ? 6 : 4);
+  });
+
+  // hero
+  const gasOk = isFinite(R.gasLbPerMile) && R.gasLbPerMile > 0;
+  $('r-gas').textContent = fmt(R.gasLbPerMile);
+  $('r-gas-sub').textContent = `${fmt(R.gasLbPerMile * KG / 1.609344, 4)} kg/km · ${fmt(p.gasLbPerGal, 3)} lb/gal at ${fmt(p.gasMpg, 1)} mpg`;
+  $('r-ev').textContent = fmt(R.evLbPerMile);
+  $('r-ev-sub').textContent = `${fmt(R.evLbPerMile * KG / 1.609344, 4)} kg/km · ${fmt(R.evBatteryMiPerKwh, 2)} mi/kWh battery, ${fmt(R.evWallMiPerKwh, 2)} mi/kWh wall`;
+  $('r-ratio').textContent = gasOk ? fmt(100 * R.ratio, 1) + '%' : '—';
+  $('r-ratio-sub').textContent = !gasOk ? '' : (R.ratio <= 1
+    ? `The gas car burns ${fmt(1 / R.ratio, 2)}× more fuel by weight`
+    : `The electric car burns ${fmt(R.ratio, 2)}× more fuel by weight`);
+
+  // flow
+  const kgs = x => `<small>${fmt(x * KG, 4)} kg</small>`;
+  const upTag = p.includeUpstream ? ', including upstream' : '';
+  const base = p.includeUpstream ? computeChain(Object.assign({}, p, { includeUpstream: false })) : null;
+  $('flow').innerHTML = `
+    <div class="flow-row"><span class="k">Fuel at the power plant, per kWh generated${upTag}</span><span class="v">${fmt(R.plant)} lb ${kgs(R.plant)}</span></div>
+    <div class="flow-row"><span class="k">÷ grid efficiency (${fmt(100 * (1 - p.tdLoss), 1)}%) = fuel per kWh at your meter</span><span class="v">${fmt(R.meter)} lb ${kgs(R.meter)}</span></div>
+    <div class="flow-row"><span class="k">÷ charging efficiency (${fmt(100 * p.chargeEff, 1)}%) = fuel per kWh into the battery</span><span class="v">${fmt(R.battery)} lb ${kgs(R.battery)}</span></div>
+    <div class="flow-row"><span class="k">÷ ${fmt(R.evBatteryMiPerKwh, 2)} mi per battery kWh = electric car, per mile</span><span class="v">${fmt(R.evLbPerMile)} lb ${kgs(R.evLbPerMile)}</span></div>
+    <div class="flow-row total"><span class="k">Gas car: ${fmt(p.gasLbPerGal, 3)} lb/gal ÷ ${fmt(p.gasMpg, 1)} mpg${p.includeUpstream ? ' × ' + fmt(1 + p.upstream.gasoline, 3) + ' upstream' : ''}, per mile</span><span class="v">${fmt(R.gasLbPerMile)} lb ${kgs(R.gasLbPerMile)}</span></div>` +
+    (base ? `<div class="flow-row"><span class="k">Of which upstream: electric car / gas car, per mile</span><span class="v">${fmt(R.evLbPerMile - base.evLbPerMile)} / ${fmt(R.gasLbPerMile - base.gasLbPerMile)} lb</span></div>` : '');
+
+  // source table
+  $('src-body').innerHTML = R.rows.filter(r => r.share > 0).map(r => {
+    const s = SOURCES.find(x => x.id === r.id);
+    const note = !r.fuel ? 'no fuel' : (r.id === 'bio' && !p.countBio) ? 'not counted' : fmt(r.lbPerKwh, r.id === 'nuclear' ? 6 : 4);
+    return `<tr><td><i class="dot" style="background:${s.color}"></i>${r.label}</td>
+      <td class="num">${fmt(100 * r.share, 1)}%</td>
+      <td class="num">${note}</td>
+      <td class="num">${fmt(r.weighted, r.id === 'nuclear' ? 6 : 4)}</td>
+      <td class="num">${r.fuel ? fmt(100 * r.pctOfFuel, 1) + '%' : '—'}</td></tr>`;
+  }).join('');
+  $('src-share').textContent = '100%';
+  $('src-total').textContent = fmt(R.plant);
+
+  // lifetime
+  const miles = Math.max(parseFloat($('miles').value) || 0, 0);
+  const curb = Math.max(parseFloat($('curb').value) || 0, 0);
+  const gasTot = R.gasLbPerMile * miles, evTot = R.evLbPerMile * miles, saved = gasTot - evTot;
+  const be = R.gasLbPerMile > R.evLbPerMile ? curb / (R.gasLbPerMile - R.evLbPerMile) : Infinity;
+  const big = x => x.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  $('life').innerHTML = `
+    <div class="flow-row"><span class="k">Gas car fuel over ${big(miles)} miles</span><span class="v">${big(gasTot)} lb <small>${big(gasTot * KG)} kg</small></span></div>
+    <div class="flow-row"><span class="k">Electric car fuel over ${big(miles)} miles</span><span class="v">${big(evTot)} lb <small>${big(evTot * KG)} kg</small></span></div>
+    <div class="flow-row total"><span class="k">${saved >= 0 ? 'Fuel saved by the electric car' : 'Extra fuel burned by the electric car'}</span><span class="v">${big(Math.abs(saved))} lb <small>${big(Math.abs(saved) * KG)} kg</small></span></div>
+    <div class="flow-row"><span class="k">Miles until fuel saved weighs as much as the electric car (${big(curb)} lb)</span><span class="v">${isFinite(be) ? big(be) + ' mi' : 'never'}</span></div>`;
+}
+
+/* ---------- events ---------- */
+function bind() {
+  $('region').addEventListener('change', e => {
+    if (e.target.value !== '__custom') setMixInputs(mixFromState(e.target.value));
+    update();
+  });
+  $('mix-grid').addEventListener('input', () => { $('region').value = '__custom'; update(); });
+
+  document.querySelectorAll('[data-e]').forEach(el => el.addEventListener('input', () => {
+    const v = parseFloat(el.value); if (v > 0) { state.fuels[el.dataset.e].e = v; update(); }
+  }));
+  document.querySelectorAll('[data-eta]').forEach(el => el.addEventListener('input', () => {
+    const v = parseFloat(el.value); const id = el.dataset.eta;
+    if (v > 0 && v <= 100) { state.fuels[id].hr = BTU_PER_KWH / (v / 100); update(); }
+  }));
+  $('count-bio').addEventListener('change', update);
+  $('count-up').addEventListener('change', update);
+  document.querySelectorAll('[data-up]').forEach(el => el.addEventListener('input', () => {
+    const v = parseFloat(el.value); const id = el.dataset.up;
+    if (v >= 0) { state.upstream[id] = v; $('upeff-' + id).textContent = fmt(100 / (1 + v / 100), 1); update(); }
+  }));
+  ['td', 'chg', 'gas-dens', 'miles', 'curb'].forEach(id => $(id).addEventListener('input', update));
+
+  $('gas-eff').addEventListener('input', () => {
+    const v = parseFloat($('gas-eff').value); if (v > 0) { state.gasMpg = toCanonicalGas(v, $('gas-unit').value); update(); }
+  });
+  $('gas-unit').addEventListener('change', syncVehicleInputs);
+
+  $('ev-eff').addEventListener('input', () => {
+    const v = parseFloat($('ev-eff').value);
+    if (v > 0) { state.evMi = toCanonicalEv(v, $('ev-unit').value); update(); }
+  });
+  $('ev-unit').addEventListener('change', syncVehicleInputs);
+  $('ev-basis').addEventListener('change', update);
+  $('btn-reset').addEventListener('click', resetAll);
+}
+
+if (typeof document !== 'undefined') {
+  buildStatics(); bind(); resetAll();
+}
+</script>
+</body>
+</html>

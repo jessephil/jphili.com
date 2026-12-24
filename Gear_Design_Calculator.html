@@ -1,1622 +1,918 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Spur & Helical Gear Sizing and Bending Stress Calculator | Jesse Philippi</title>
-<meta name="description" content="Size spur and helical gears from tooth count and pitch, then calculate Lewis/AGMA bending stress with the dynamic velocity factor. Free interactive engineering calculator.">
-<link rel="canonical" href="https://jphili.com/Gear_Design_Calculator.html">
-<meta property="og:title" content="Spur & Helical Gear Sizing and Bending Stress Calculator">
-<meta property="og:description" content="Gear sizing from teeth and pitch, plus Lewis/AGMA bending stress with dynamic factor.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://jphili.com/Gear_Design_Calculator.html">
-<meta property="og:image" content="https://jphili.com/assets/og-default.png">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Spur & Helical Gear Sizing and Bending Stress Calculator",
-  "applicationCategory": "EngineeringApplication",
-  "operatingSystem": "Any (web-based)",
-  "url": "https://jphili.com/Gear_Design_Calculator.html",
-  "description": "Sizes spur and helical gears from tooth count and pitch, then calculates Lewis/AGMA bending stress with the dynamic velocity factor.",
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "creator": {"@type": "Person", "name": "Jesse [Last Name]"}
-}
-</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --parchment: #f5eedf;
-      --parchment-dark: #ede3cc;
-      --parchment-deeper: #d9cdb0;
-      --ink: #2a2218;
-      --ink-mid: #5a4e38;
-      --ink-faint: #9a8e78;
-      --gold: #8a6d2f;
-      --gold-light: #c9a84c;
-      --gold-pale: #f0e4c0;
-      --border: rgba(138,109,47,0.25);
-      --border-strong: rgba(138,109,47,0.5);
-      --green: #2d5a27;
-      --green-pale: #e8f2e7;
-      --red: #7a2a2a;
-      --red-pale: #f5e8e8;
-      --amber: #7a5a1a;
-      --amber-pale: #fdf3dc;
-    }
-
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--parchment);
-      color: var(--ink);
-      min-height: 100vh;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px),
-        repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.008) 3px, rgba(0,0,0,0.008) 6px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    nav {
-      position: relative;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 3rem;
-      height: 64px;
-      background: var(--parchment);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-ornament { display: flex; align-items: center; gap: 12px; }
-    .nav-rule { width: 32px; height: 1px; background: var(--gold); opacity: 0.6; }
-    .nav-name {
-      font-family: 'DM Serif Display', serif;
-      font-size: 15px;
-      color: var(--ink);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-    }
-    .nav-back {
-      font-size: 12px;
-      color: var(--ink-mid);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.2s;
-    }
-    .nav-back:hover { color: var(--gold); }
-    .nav-back svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
-    .page {
-      position: relative;
-      z-index: 1;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 3rem 3rem 5rem;
-    }
-
-    .page-header { margin-bottom: 2rem; }
-    .page-eyebrow {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-    .page-title {
-      font-family: 'DM Serif Display', serif;
-      font-size: 32px;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
-    .page-subtitle {
-      font-size: 14px;
-      color: var(--ink-mid);
-      font-style: italic;
-      max-width: 620px;
-      line-height: 1.7;
-    }
-
-    .part-divider {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin: 3rem 0 1.5rem;
-    }
-    .part-divider:first-of-type { margin-top: 0; }
-    .part-num {
-      font-family: 'DM Serif Display', serif;
-      font-style: italic;
-      font-size: 20px;
-      color: var(--gold);
-      flex-shrink: 0;
-    }
-    .part-title-block h2 {
-      font-family: 'DM Serif Display', serif;
-      font-size: 20px;
-      color: var(--ink);
-      font-weight: 400;
-    }
-    .part-title-block p {
-      font-size: 12.5px;
-      color: var(--ink-mid);
-      margin-top: 2px;
-    }
-    .part-rule { flex: 1; height: 1px; background: var(--border); }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-
-    /* ── INPUTS ── */
-    .inputs-card {
-      background: var(--parchment-dark);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .inputs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-mid);
-    }
-    .field-row {
-      display: flex;
-      gap: 6px;
-    }
-    .field input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink);
-      background: var(--parchment);
-      outline: none;
-      transition: border-color 0.2s;
-      min-width: 0;
-    }
-    .field input:focus { border-color: var(--border-strong); }
-    .field select {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 8px;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--ink-mid);
-      background: var(--parchment);
-      outline: none;
-      transition: border-color 0.2s;
-      cursor: pointer;
-    }
-    .field select:focus { border-color: var(--border-strong); }
-
-    .field-note {
-      font-size: 11px;
-      color: var(--ink-faint);
-      font-style: italic;
-      margin-top: 2px;
-    }
-
-    /* method row */
-    .method-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .method-row label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-mid);
-      white-space: nowrap;
-    }
-    .method-row select {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--ink);
-      background: var(--parchment);
-      outline: none;
-      flex: 1;
-      min-width: 160px;
-    }
-    .method-row input {
-      width: 90px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--ink);
-      background: var(--parchment);
-      outline: none;
-    }
-
-    /* ── RESULTS ── */
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .result-card {
-      background: var(--parchment-dark);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.1rem;
-    }
-    .result-card .rlabel {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-faint);
-      margin-bottom: 4px;
-    }
-    .result-card .rvalue {
-      font-size: 20px;
-      font-weight: 500;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-    .result-card .runit {
-      font-size: 12px;
-      color: var(--ink-faint);
-      margin-top: 3px;
-    }
-
-    .result-card.vol-card .rvalue { font-size: 19px; }
-    .vol-sub {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 0.5px solid var(--border);
-    }
-    .vol-sub-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--ink-mid);
-    }
-    .vol-sub-row span:last-child { color: var(--ink-faint); }
-
-    .method-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      background: var(--gold-pale);
-      color: var(--gold);
-    }
-    .method-badge.warn { background: var(--amber-pale); color: var(--amber); }
-    .method-badge.bad { background: var(--red-pale); color: var(--red); }
-    .method-badge.good { background: var(--green-pale); color: var(--green); }
-
-    /* ── FORMULA ── */
-    .formula-card {
-      background: var(--parchment-dark);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem 1.75rem;
-      margin-top: 1.5rem;
-    }
-    .formula-title {
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-mid);
-      margin-bottom: 10px;
-    }
-    .formula-block {
-      font-family: 'Georgia', serif;
-      font-size: 16px;
-      color: var(--ink);
-      text-align: center;
-      padding: 8px 0;
-      letter-spacing: 0.02em;
-    }
-    .formula-block + .formula-block {
-      border-top: 0.5px solid var(--border);
-      margin-top: 6px;
-    }
-    .formula-block .frac {
-      display: inline-block;
-      vertical-align: middle;
-      text-align: center;
-      margin: 0 6px;
-    }
-    .formula-block .frac > span { display: block; padding: 0 4px; }
-    .formula-block .frac .num { border-bottom: 1px solid var(--ink); }
-    .formula-vars {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 20px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 0.5px solid var(--border);
-    }
-    .fvar {
-      font-size: 12px;
-      color: var(--ink-mid);
-    }
-    .fvar strong { color: var(--ink); font-weight: 500; }
-
-    /* ── METHOD NOTES ── */
-    .notes-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 1.5rem;
-    }
-    .note-card {
-      background: var(--parchment-dark);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.2rem;
-      font-size: 12.5px;
-      color: var(--ink-mid);
-      line-height: 1.6;
-    }
-    .note-card strong {
-      display: block;
-      color: var(--ink);
-      font-weight: 500;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-
-    .next-phase-card {
-      background: var(--gold-pale);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 1.1rem 1.4rem;
-      margin-top: 2rem;
-      font-size: 13px;
-      color: var(--ink-mid);
-      line-height: 1.65;
-    }
-    .next-phase-card strong { color: var(--ink); }
-
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      background: var(--parchment-deeper);
-      padding: 2rem 3rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    .footer-name { color: var(--ink-mid); }
-    .footer-year { color: var(--ink-faint); font-style: italic; }
-
-    @media (max-width: 600px) {
-      nav { padding: 0 1.25rem; }
-      .page { padding: 2rem 1.25rem 4rem; }
-      .inputs-grid { grid-template-columns: 1fr; }
-      .results-grid { grid-template-columns: 1fr 1fr; }
-      .notes-grid { grid-template-columns: 1fr; }
-      footer { padding: 2rem 1.25rem; flex-direction: column; gap: 6px; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gear Mesh Designer — Profile Shift, Centre Distance and Contact</title>
+<meta name="description" content="Design a pair of spur or helical gears: true involute tooth form, suggested addendum and dedendum modification, suggested center distance, AGMA strength, a live line of contact, and DXF export." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--parchment:#f5eedf;--parchment-dark:#ede3cc;--parchment-deeper:#d9cdb0;--ink:#2a2218;--ink-mid:#5a4e38;--ink-faint:#746850;--gold:#8a6d2f;--gold-light:#c9a84c;--gold-pale:#f0e4c0;--border:rgba(138,109,47,.25);--border-strong:rgba(138,109,47,.5);--red:#7a2a2a;--red-pale:#f5e8e8;--amber:#7a5a1a;--amber-pale:#fdf3dc;--c1:#b5452c;--c2:#2a6cb0;--c3:#6b7f1f}
+body{font-family:'DM Sans',sans-serif;background:var(--parchment);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.45}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:44px;border-bottom:1px solid var(--border)}
+.nav-ornament{display:flex;align-items:center;gap:12px}
+.nav-rule{width:32px;height:1px;background:var(--gold);opacity:.6}
+.nav-name{font-family:'DM Serif Display',serif;font-size:15px;color:var(--ink);text-decoration:none;letter-spacing:.04em}
+.nav-back{font-size:12px;color:var(--ink-mid);text-decoration:none;display:flex;align-items:center;gap:6px}
+.nav-back:hover{color:var(--gold)}
+.nav-back svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.page{padding:10px 20px 40px;max-width:2300px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:10px}
+.head h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:25px;line-height:1.2}
+.head p{font-size:13px;color:var(--ink-mid);font-style:italic;flex:1 1 260px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts input[type=text]{width:190px}
+.board{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--parchment-dark);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+h2{font-family:inherit;font-size:13px;font-weight:500;color:var(--gold);margin-bottom:5px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 138px;align-items:center;gap:8px;min-height:32px}
+.f label{font-size:13px;color:var(--ink-mid);line-height:1.2}
+.f label[title]{text-decoration:underline dotted var(--ink-faint);text-underline-offset:3px;cursor:help}
+.row{display:flex;gap:4px;min-width:0}
+input[type=text],select{border:1px solid var(--border);border-radius:6px;padding:4px 7px;height:28px;font:inherit;font-size:13.5px;color:var(--ink);background:var(--parchment);min-width:0;width:100%}
+select{font-size:13px;padding:4px 3px;cursor:pointer}
+.row input{flex:1 1 0}.row select{flex:0 0 66px}.row .long{flex-basis:92px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.sub-h{margin-top:7px;padding-top:7px;border-top:1px solid var(--border)}
+.note{font-size:12px;color:var(--ink-faint);line-height:1.4}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden}
+.seg button{flex:1;padding:5px 8px;border:0;border-right:1px solid var(--border);background:var(--parchment);color:var(--ink-mid);font:inherit;font-size:13px;font-weight:500;cursor:pointer;line-height:1.25;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--gold);color:#fff}
+.seg button:not(.on):hover{background:var(--gold-pale)}
+.btn{border:1px solid var(--border-strong);color:var(--gold);background:var(--gold-pale);border-radius:7px;padding:4px 12px;min-height:28px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#e8d9ab}
+.btn.main{background:var(--gold);color:#fff}.btn.main:hover{background:#755b24}
+.advice{background:var(--gold-pale);border:1px solid var(--border-strong);border-radius:10px;padding:9px 14px;line-height:1.5}
+.advice b{font-weight:500}
+#warnings:empty{display:none}
+.warn{background:var(--amber-pale);border:1px solid rgba(122,90,26,.3);border-radius:7px;padding:5px 12px;font-size:13px;color:var(--amber)}
+.warn+.warn{margin-top:5px}
+.warn.bad{background:var(--red-pale);border-color:rgba(122,42,42,.35);color:var(--red)}
+.mesh{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:16px}
+.view{display:flex;flex-direction:column;min-width:0}
+#mesh-svg{display:block;width:100%;aspect-ratio:1.5;background:var(--parchment);border:1px solid var(--border);border-radius:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.bar .seg{flex:none}.bar input{flex:1;min-width:90px;width:auto}
+input[type=range]{accent-color:var(--gold);width:100%;height:20px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;color:var(--ink-mid);margin-top:5px}
+.legend i{display:inline-block;width:18px;height:0;border-top:4px solid;margin-right:6px;vertical-align:middle}
+.legend i.dash{border-top:2px dashed var(--ink-mid)}
+.legend i.dot{width:10px;height:10px;border:0;border-radius:50%;background:var(--ink)}
+.controls{display:flex;flex-direction:column;gap:9px}
+.ctl .top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500}
+.ctl .top input{flex:none;width:84px;text-align:right}
+.ctl .unit{font-size:12px;color:var(--ink-faint);width:20px;font-weight:400}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink-mid);cursor:pointer;line-height:1.4}
+.chk input{margin-top:1px;accent-color:var(--gold);width:16px;height:16px;flex:none}
+.head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
+.two>div{min-width:0}
+.cap{font-size:13px;font-weight:500;margin-bottom:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--parchment-dark);border:1px solid var(--border);border-radius:9px;padding:7px 10px}
+.stat.hi{background:var(--gold-pale);border-color:var(--border-strong)}
+.stat div{line-height:1.3}
+.stat .l{font-size:12px;color:var(--ink-mid)}
+.stat .v{font-size:18px;font-weight:500;white-space:nowrap}
+.stat .u{font-size:12px;color:var(--ink-faint)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:2px 7px;text-align:right;border-bottom:1px solid rgba(138,109,47,.15);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;color:var(--ink-mid);white-space:normal;padding-left:0}
+thead th{font-weight:500;color:var(--ink);vertical-align:bottom}
+td small{color:var(--ink-faint);font-size:12px;margin-left:5px}td small:empty{display:none}
+.on-col{background:var(--gold-pale)}
+.flag{color:var(--red);font-weight:500}
+.use{padding:1px 8px;min-height:22px;font-size:12px;margin-top:2px}
+#tabs{margin-bottom:6px;align-self:flex-start}
+.method{margin-top:12px;padding:16px 20px}
+.method p{font-size:13px;color:var(--ink-mid);margin:0 0 10px;break-inside:avoid;max-width:80ch}
+.formula-block{font-family:Georgia,serif;font-size:14.5px;display:flex;flex-direction:column;gap:5px;margin-bottom:12px;break-inside:avoid;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--border);background:var(--parchment-deeper);padding:1.2rem 20px;display:flex;justify-content:space-between;font-size:12px;color:var(--ink-mid)}
+svg text{font-family:'DM Sans',sans-serif}
+#sheets{display:none}
+/* laptop: inputs stay in view beside the drawing */
+@media(min-width:1000px){.board{grid-template-columns:308px minmax(0,1fr);align-items:start}.inputs{grid-row:1/3;position:sticky;top:8px}.right{grid-column:2}.method>div{columns:2;column-gap:40px}}
+/* desktop monitor: everything on one screen */
+@media(min-width:1440px){.board{grid-template-columns:308px minmax(0,1fr) minmax(440px,30%);align-items:stretch;min-height:calc(100vh - 106px)}.inputs{grid-row:auto;position:static}.right{grid-column:auto}
+.mid #mesh-card{flex:1;display:flex;flex-direction:column}.mid .mesh{flex:1}#mesh-svg{flex:1 1 0;min-height:300px;aspect-ratio:auto}.right .tabcard{flex:1 1 0;min-height:320px;display:flex;flex-direction:column}.right .tabcard .scroll{flex:1 1 0}.method>div{columns:3}}
+@media(max-width:760px){.mesh,.two{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:1fr 1fr}.page{padding:10px 12px 30px}input[type=text],select{font-size:16px;height:36px}.f{min-height:42px}#mesh-svg{aspect-ratio:1.05}.seg button{white-space:normal;padding:8px}.acts input[type=text]{width:100%}td small{display:block;margin:0}}
+/* printing gives the drawing set, not the screen */
+@page{size:landscape;margin:.4in}
+@media print{html,body{background:#fff;min-height:0}nav,.page,footer{display:none!important}#sheets{display:block}}
+.sheet{width:10.15in;height:7.4in;overflow:hidden;color:#000;font-size:10.5px;line-height:1.3;display:flex;flex-direction:column;break-after:page;background:#fff;border:1.5px solid #000}
+.sheet:last-child{break-after:auto}
+.sheet .draw{flex:1;display:flex;min-height:0}
+.sheet svg{display:block}
+.sheet table{font-size:10.5px}.sheet td,.sheet td:first-child,.sheet th{color:#000;padding:2px 6px;border-bottom:.5px solid #bbb}
+.sheet h3{font-size:11.5px;font-weight:500;margin:7px 6px 2px}
+.data{display:grid;align-items:start;grid-template-columns:repeat(3,1fr);gap:0 16px;border-top:1px solid #000;padding:5px 8px}
+.tb{display:grid;grid-template-columns:2.2fr 1.5fr 1.7fr 1.2fr .6fr;border-top:1.5px solid #000}
+.tb div{padding:4px 8px;border-right:1px solid #000;font-size:11.5px;font-weight:500}.tb div:last-child{border:0}
+.tb small{display:block;font-weight:400;font-size:9.5px;color:#444}
+</style>
 </head>
 <body>
-
 <nav>
-  <div class="nav-ornament">
-    <a class="nav-name" href="index.html">Jesse Philippi</a>
-    <div class="nav-rule" style="background: linear-gradient(90deg, var(--gold), transparent);"></div>
-  </div>
-  <a class="nav-back" href="index.html">
-    <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-    Back
-  </a>
+  <div class="nav-ornament"><div class="nav-rule"></div><a class="nav-name" href="index.html">Jesse Philippi</a><div class="nav-rule" style="background:linear-gradient(90deg,var(--gold),transparent)"></div></div>
+  <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Back</a>
 </nav>
 
 <div class="page">
-  <div class="page-header">
-    <p class="page-eyebrow">Mechanical Design</p>
-    <h1 class="page-title">Gear Sizing & Bending Stress</h1>
-    <p class="page-subtitle">Sizes an external spur or helical gear from tooth count and pitch, then estimates root bending stress using the Lewis equation with the AGMA dynamic (velocity) factor. Mating-gear profile shift and downloadable tooth geometry are on the way &mdash; see the note at the bottom of the page.</p>
+  <div class="head">
+    <h1>Gear Mesh Designer</h1>
+    <p>Spur and helical pairs: tooth form, suggested profile shift and center distance, contact and strength.</p>
+    <div class="acts">
+      <input type="text" id="title" placeholder="Drawing title" aria-label="Drawing title">
+      <button class="btn main" id="print">Print drawings</button>
+      <select id="dxf-w" aria-label="What to export" style="width:112px"><option value="1">Pinion</option><option value="2">Gear</option><option value="3">Meshed pair</option></select>
+      <select id="dxf-u" aria-label="DXF units" style="width:62px"><option value="in">inch</option><option value="mm">mm</option></select>
+      <button class="btn" id="dxf">Save DXF</button>
+    </div>
   </div>
 
-  <!-- ══════════════ PART 1: SIZING ══════════════ -->
-  <div class="part-divider">
-    <span class="part-num">I.</span>
-    <div class="part-title-block">
-      <h2>Gear Sizing</h2>
-      <p>Pitch diameter and standard full-depth tooth proportions</p>
-    </div>
-    <div class="part-rule"></div>
-  </div>
-
-  <p class="section-label">Inputs</p>
-  <div class="inputs-card">
-    <div class="method-row">
-      <label>Gear type</label>
-      <select id="inp-gearType" onchange="onGearTypeChange()">
-        <option value="spur" selected>Spur</option>
-        <option value="helical">Helical</option>
-      </select>
-      <label id="lbl-helix" style="display:none">Helix angle</label>
-      <input type="number" id="inp-helix" value="15" min="0.1" max="60" step="0.5" style="display:none" oninput="calcAll()" />
-    </div>
-
-    <div class="method-row">
-      <label>Pitch spec</label>
-      <select id="inp-pitchMode" onchange="onPitchModeChange()">
-        <option value="module" selected>Normal module (mm)</option>
-        <option value="dp">Normal diametral pitch (1/in)</option>
-      </select>
-      <input type="number" id="inp-pitchVal" value="2" min="0.01" step="0.05" oninput="calcAll()" />
-    </div>
-
-    <div class="inputs-grid">
-      <div class="field">
-        <label>Number of teeth (N)</label>
-        <input type="number" id="inp-N" value="24" min="4" step="1" oninput="calcAll()" />
+  <div class="board">
+    <div class="col inputs">
+      <div class="card">
+        <h2>Gear pair</h2>
+        <div class="f"><label for="size" title="For helical gears this is the normal size, matching the cutter">Tooth size</label><div class="row"><input type="text" inputmode="decimal" id="size" value="8"><select class="long" id="size-u" aria-label="Tooth size unit"><option value="dp">DP</option><option value="mod">Module</option><option value="cpi">Circ. pitch, in</option><option value="cpm">Circ. pitch, mm</option></select></div></div>
+        <div class="f"><label for="z1">Pinion teeth</label><input type="text" inputmode="numeric" id="z1" value="14"></div>
+        <div class="f"><label for="z2">Gear teeth</label><input type="text" inputmode="numeric" id="z2" value="40"></div>
+        <div class="f"><label for="b">Face width</label><div class="row"><input type="text" inputmode="decimal" id="b" value="1.25"><select id="b-u" aria-label="Face width unit"><option>in</option><option>mm</option></select></div></div>
+        <div class="f"><label for="pa" title="For helical gears this is the normal angle, matching the cutter">Pressure angle</label><select id="pa"><option value="14.5">14.5°</option><option value="20" selected>20°</option><option value="25">25°</option></select></div>
+        <div class="f"><label for="helix" title="Enter 0 for spur gears">Helix angle (°)</label><input type="text" inputmode="decimal" id="helix" value="0"></div>
+        <div class="f" id="hand-row"><label for="hand" title="The gear is always the opposite hand">Pinion helix hand</label><select id="hand"><option value="R">Right</option><option value="L">Left</option></select></div>
+        <div class="f"><label for="eamin" title="Limits the suggestion. 1.2 is a common minimum. For helical gears this is the profile contact ratio, before helix overlap.">Lowest contact ratio</label><input type="text" inputmode="decimal" id="eamin" value="1.4"></div>
+        <div class="f"><label for="goal" title="How the modification is split between the two gears">Balance the pair for</label><select id="goal"><option value="wear">Sliding wear</option><option value="bending">Bending strength</option></select></div>
+        <h2 class="sub-h">Cutter and backlash</h2>
+        <div class="f"><label for="ha">Addendum, modules</label><input type="text" inputmode="decimal" id="ha" value="1.0"></div>
+        <div class="f"><label for="hf">Dedendum, modules</label><input type="text" inputmode="decimal" id="hf" value="1.25"></div>
+        <div class="f"><label for="rho">Tip radius, modules</label><input type="text" inputmode="decimal" id="rho" value="0.38"></div>
+        <div class="f"><label for="j" title="Measured around the pitch circle. Leave empty to use the gray automatic value.">Backlash</label><div class="row"><input type="text" inputmode="decimal" id="j"><select id="j-u" aria-label="Backlash unit"><option>in</option><option>mm</option></select></div></div>
       </div>
-
-      <div class="field">
-        <label>Normal pressure angle</label>
-        <select id="inp-phin" onchange="calcAll()">
-          <option value="14.5">14.5&deg; full depth</option>
-          <option value="20" selected>20&deg; full depth</option>
-          <option value="25">25&deg; full depth</option>
-          <option value="custom">Custom</option>
-        </select>
+      <div class="card">
+        <h2>Load and material</h2>
+        <div class="f"><label for="T">Pinion load</label><div class="row"><input type="text" inputmode="decimal" id="T" value="150"><select id="T-u" aria-label="Load unit"><option>lbf·in</option><option>lbf·ft</option><option>N·m</option><option>hp</option><option>kW</option></select></div></div>
+        <div class="f"><label for="rpm">Pinion speed (rpm)</label><input type="text" inputmode="decimal" id="rpm" value="1150"></div>
+        <div class="f"><label for="mat1">Pinion material</label><select id="mat1"></select></div>
+        <div class="f"><label for="mat2">Gear material</label><select id="mat2"></select></div>
+        <div id="custom"></div>
+        <div class="f"><label for="Ko" title="1 for smooth loads, 1.25 for light shock, 1.75 or more for heavy shock">Overload factor K<sub>o</sub></label><input type="text" inputmode="decimal" id="Ko" value="1.25"></div>
+        <div class="f"><label for="Km" title="Allows for misalignment across the face">Distribution K<sub>m</sub></label><input type="text" inputmode="decimal" id="Km" value="1.3"></div>
+        <div class="f"><label for="Qv" title="Higher is more accurate">Gear quality Q<sub>v</sub></label><select id="Qv"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option></select></div>
       </div>
+    </div>
 
-      <div class="field" id="field-phin-custom" style="display:none">
-        <label>Custom pressure angle</label>
-        <input type="number" id="inp-phin-custom" value="20" min="10" max="35" step="0.5" oninput="calcAll()" />
-        <span class="field-note">Lewis Y data below reverts to 20&deg; table for any angle other than 14.5&deg;/20&deg;</span>
-      </div>
-
-      <div class="field">
-        <label>Face width (F)</label>
-        <div class="field-row">
-          <input type="number" id="inp-F" value="15" min="0.001" step="0.5" oninput="calcAll()" />
-          <select id="unit-F" onchange="calcAll()">
-            <option value="mm">mm</option>
-            <option value="in">in</option>
-          </select>
+    <div class="col mid">
+      <div class="advice" id="advice" aria-live="polite"></div>
+      <div id="warnings"></div>
+      <div class="card" id="mesh-card">
+        <div class="mesh">
+          <div class="view">
+            <svg id="mesh-svg" role="img" aria-label="Pinion and gear teeth in mesh with the line of contact"></svg>
+            <div class="bar">
+              <button class="btn" id="play">Play</button>
+              <input type="range" id="roll" min="0" max="1" step="0.002" value="0.3" aria-label="Roll the gears through one tooth">
+              <div class="seg" id="zoom"><button data-z="near" class="on">Contact zone</button><button data-z="far">Both gears</button></div>
+            </div>
+            <div class="legend" id="mesh-legend"></div>
+          </div>
+          <div class="controls">
+            <div class="seg" id="modes"><button data-m="std">Standard</button><button data-m="shift" title="Shifted teeth on the standard center distance">Shifted</button><button data-m="rec">Suggested</button></div>
+            <div class="ctl"><div class="top"><label for="x1n">Pinion modification x₁</label><input type="text" id="x1n"></div><input type="range" id="x1r" min="-0.6" max="1" step="0.005" aria-label="Pinion modification"><div class="note" id="x1note"></div></div>
+            <div class="ctl"><div class="top"><label for="x2n">Gear modification x₂</label><input type="text" id="x2n"></div><input type="range" id="x2r" min="-0.6" max="1" step="0.005" aria-label="Gear modification"><div class="note" id="x2note"></div></div>
+            <div class="ctl"><div class="top"><label for="an">Center distance</label><span style="display:flex;align-items:center;gap:5px"><input type="text" id="an" inputmode="decimal"><span class="unit" id="an-u"></span></span></div><input type="range" id="ar" step="any" aria-label="Center distance"><div class="note" id="anote"></div></div>
+            <label class="chk"><input type="checkbox" id="link" checked><span>Keep teeth fitted to the center distance. Turn off to move the centers without recutting the gears.</span></label>
+          </div>
         </div>
-        <span class="field-note">Shared with the bending-stress section below</span>
-      </div>
-    </div>
-  </div>
-
-  <p class="section-label">Results</p>
-  <div class="results-grid">
-    <div class="result-card vol-card">
-      <p class="rlabel">Pitch diameter</p>
-      <p class="rvalue" id="res-d-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-d-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Outside diameter</p>
-      <p class="rvalue" id="res-da-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-da-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Root diameter</p>
-      <p class="rvalue" id="res-df-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-df-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Base circle diameter</p>
-      <p class="rvalue" id="res-db-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-db-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Circular pitch (transverse)</p>
-      <p class="rvalue" id="res-pt-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-pt-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Whole depth</p>
-      <p class="rvalue" id="res-ht-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-ht-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Transverse pressure angle</p>
-      <p class="rvalue" id="res-phit">&mdash;</p>
-      <p class="runit">degrees</p>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Equivalent pitch</p>
-      <p class="rvalue" id="res-equivPitch">&mdash;</p>
-      <p class="runit" id="res-equivPitch-unit">&mdash;</p>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Lead (helical only)</p>
-      <p class="rvalue" id="res-lead-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-lead-in">&mdash;</span><span>in</span></div></div>
-    </div>
-  </div>
-
-  <div class="formula-card">
-    <p class="formula-title">Sizing equations (normal system, standard full depth)</p>
-    <div class="formula-block">m<sub>t</sub> = m<sub>n</sub> / cos&nbsp;&psi; &nbsp;&nbsp;&nbsp; d = N&middot;m<sub>t</sub></div>
-    <div class="formula-block">tan&nbsp;&phi;<sub>t</sub> = tan&nbsp;&phi;<sub>n</sub> / cos&nbsp;&psi;</div>
-    <div class="formula-block">d<sub>a</sub> = d + 2m<sub>n</sub> &nbsp;&nbsp;&nbsp; d<sub>f</sub> = d &minus; 2.5m<sub>n</sub> &nbsp;&nbsp;&nbsp; d<sub>b</sub> = d&middot;cos&nbsp;&phi;<sub>t</sub></div>
-    <div class="formula-vars">
-      <span class="fvar"><strong>m<sub>n</sub></strong> = normal module</span>
-      <span class="fvar"><strong>m<sub>t</sub></strong> = transverse module</span>
-      <span class="fvar"><strong>&psi;</strong> = helix angle (0 for spur)</span>
-      <span class="fvar"><strong>&phi;<sub>n</sub>, &phi;<sub>t</sub></strong> = normal / transverse pressure angle</span>
-      <span class="fvar">Addendum a = 1.000&middot;m<sub>n</sub>, dedendum b = 1.250&middot;m<sub>n</sub></span>
-    </div>
-  </div>
-
-  <!-- ══════════════ PART 2: STRESS ══════════════ -->
-  <div class="part-divider">
-    <span class="part-num">II.</span>
-    <div class="part-title-block">
-      <h2>Bending Stress</h2>
-      <p>Lewis equation with the AGMA dynamic (velocity) factor K<sub>v</sub></p>
-    </div>
-    <div class="part-rule"></div>
-  </div>
-
-  <p class="section-label">Inputs</p>
-  <div class="inputs-card">
-    <div class="method-row">
-      <label>Load input</label>
-      <select id="inp-loadMode" onchange="onLoadModeChange()">
-        <option value="torque" selected>Torque</option>
-        <option value="force">Tangential force</option>
-      </select>
-    </div>
-
-    <div class="inputs-grid">
-      <div class="field" id="field-torque">
-        <label>Torque (at this gear)</label>
-        <div class="field-row">
-          <input type="number" id="inp-T" value="15" min="0" step="0.5" oninput="calcAll()" />
-          <select id="unit-T" onchange="calcAll()">
-            <option value="Nm">N&middot;m</option>
-            <option value="Nmm">N&middot;mm</option>
-            <option value="lbfin">lbf&middot;in</option>
-          </select>
+        <div class="two">
+          <div><p class="cap" id="strip-cap"></p><div id="strip"></div><div class="legend" id="strip-legend"></div></div>
+          <div><p class="cap">Where the teeth touch across the face</p><div id="face"></div><input type="range" id="slice" min="0" max="1" step="0.005" value="0" aria-label="Slice position across the face"><p class="note" id="face-note"></p></div>
         </div>
       </div>
+    </div>
 
-      <div class="field" id="field-force" style="display:none">
-        <label>Tangential force (W<sub>t</sub>)</label>
-        <div class="field-row">
-          <input type="number" id="inp-Wt" value="500" min="0" step="1" oninput="calcAll()" />
-          <select id="unit-Wt" onchange="calcAll()">
-            <option value="N">N</option>
-            <option value="lbf">lbf</option>
-          </select>
-        </div>
+    <div class="col right">
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <p class="cap">Effect of center distance, as % of standard gears</p>
+        <div id="sweep"></div>
+        <p class="note">Teeth are recut to fit each distance. Shaded ranges break a limit. Click to try one.</p>
       </div>
-
-      <div class="field">
-        <label>Pinion speed (n)</label>
-        <div class="field-row">
-          <input type="number" id="inp-rpm" value="1750" min="0" step="10" oninput="calcAll()" />
-          <span class="runit" style="align-self:center;padding-left:4px;">rpm</span>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>AGMA quality number (Q<sub>v</sub>)</label>
-        <select id="inp-Qv" onchange="calcAll()">
-          <option value="5">5 &mdash; commercial, low speed</option>
-          <option value="6" selected>6 &mdash; commercial</option>
-          <option value="7">7</option>
-          <option value="8">8 &mdash; precision</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11 &mdash; high precision</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Allowable bending stress <span style="text-transform:none;">(optional)</span></label>
-        <div class="field-row">
-          <input type="number" id="inp-allow" value="" min="0" step="1" placeholder="e.g. 25000" oninput="calcAll()" />
-          <select id="unit-allow" onchange="calcAll()">
-            <option value="psi">psi</option>
-            <option value="ksi">ksi</option>
-            <option value="MPa">MPa</option>
-          </select>
-        </div>
-        <span class="field-note">Enter a material allowable to get a safety factor</span>
+      <div class="card tabcard">
+        <div class="seg" id="tabs"><button data-t="compare" class="on">Compare</button><button data-t="dims">Tooth dimensions</button><button data-t="loads">Loads and stress</button></div>
+        <div class="scroll" id="compare"></div><div class="scroll" id="dims" hidden></div><div class="scroll" id="loads" hidden></div>
       </div>
     </div>
   </div>
 
-  <p class="section-label">Results</p>
-  <div class="results-grid">
-    <div class="result-card">
-      <p class="rlabel">Tangential load W<sub>t</sub></p>
-      <p class="rvalue" id="res-Wt-N">&mdash;</p>
-      <p class="runit">N</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-Wt-lbf">&mdash;</span><span>lbf</span></div></div>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Pitch line velocity</p>
-      <p class="rvalue" id="res-Vt-fpm">&mdash;</p>
-      <p class="runit">ft/min</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-Vt-ms">&mdash;</span><span>m/s</span></div></div>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Lewis form factor Y</p>
-      <p class="rvalue" id="res-Y">&mdash;</p>
-      <p class="runit" id="res-Nv">&mdash;</p>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">AGMA dynamic factor K<sub>v</sub></p>
-      <p class="rvalue" id="res-Kv">&mdash;</p>
-      <p class="runit">dimensionless</p>
-      <span class="method-badge" id="res-Kv-badge">&mdash;</span>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Bending stress &sigma;</p>
-      <p class="rvalue" id="res-sigma-psi">&mdash;</p>
-      <p class="runit">psi</p>
-      <div class="vol-sub">
-        <div class="vol-sub-row"><span id="res-sigma-ksi">&mdash;</span><span>ksi</span></div>
-        <div class="vol-sub-row"><span id="res-sigma-MPa">&mdash;</span><span>MPa</span></div>
-      </div>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Safety factor</p>
-      <p class="rvalue" id="res-SF">&mdash;</p>
-      <p class="runit">vs. allowable stress</p>
-      <span class="method-badge" id="res-SF-badge" style="display:none">&mdash;</span>
-    </div>
-  </div>
-
-  <div class="formula-card">
-    <p class="formula-title">Lewis equation with AGMA dynamic factor</p>
+  <div class="card method">
+    <h2>Method and limits</h2>
+    <div>
     <div class="formula-block">
-      &sigma; =
-      <span class="frac">
-        <span class="num">W<sub>t</sub> &middot; K<sub>v</sub></span>
-        <span>F &middot; m<sub>t</sub> &middot; Y</span>
-      </span>
+      <span>inv α<sub>wt</sub> = inv α<sub>t</sub> + 2 tan α<sub>n</sub> (x₁ + x₂)/(z₁ + z₂)</span>
+      <span>a<sub>w</sub> = a · cos α<sub>t</sub> / cos α<sub>wt</sub></span>
+      <span>σ<sub>F</sub> = W<sub>t</sub> K<sub>o</sub> K<sub>v</sub> K<sub>m</sub> / (b · m<sub>t</sub> · J)</span>
+      <span>σ<sub>H</sub> = C<sub>p</sub> √( W<sub>t</sub> K<sub>o</sub> K<sub>v</sub> K<sub>m</sub> / (d<sub>w1</sub> · b · I) )</span>
     </div>
-    <div class="formula-block">
-      K<sub>v</sub> =
-      <span class="frac">
-        <span class="num">(A + &radic;V<sub>t</sub>)</span>
-        <span>A</span>
-      </span><sup>B</sup>
-      &nbsp;&nbsp; B = 0.25(12&minus;Q<sub>v</sub>)<sup>2/3</sup> &nbsp;&nbsp; A = 50 + 56(1&minus;B)
+    <p><strong>Modification.</strong> x is the distance the cutter is moved out from its standard position, in modules. A positive x lengthens the addendum and shortens the dedendum by about the same amount, which thickens the tooth root. Tips are trimmed slightly when the centers are spread, so root clearance is kept.</p>
+    <p><strong>How the suggestion is made.</strong> For each center distance, the modification is split so both gears have the same worst sliding ratio (or the same bending safety factor). The page then finds the center distance that carries the most torque while avoiding undercut, tips thinner than 0.3 module, contact on the fillet, and a contact ratio below your limit. It picks the smallest change that gets within 2% of that best torque. For a helical pair with a face overlap above 1, the profile contact ratio may go down to 1.2.</p>
+    <p><strong>Tooth form.</strong> The fillet is the trochoid cut by the rounded tip of a hob or rack cutter, so undercut shows as it would be made. Helical gears are drawn in the transverse plane, square to the shaft.</p>
+    <p><strong>Helical contact.</strong> On a helical gear each tooth touches along a slanted line that sweeps across the face. The total contact ratio is the profile contact ratio plus the overlap added by the helix.</p>
+    <p><strong>Strength.</strong> J and I are calculated from the actual tooth form rather than read from a table. Load is applied at the highest point of single-tooth contact for spur gears. Helical gears with a face overlap above 1 share load between teeth. Below 1 they are rated like spur gears for bending, so J steps up when the overlap passes 1.</p>
+    <p><strong>Not included.</strong> Size, rim thickness, temperature, life and reliability factors are all 1, which represents 10⁷ load cycles at 99% reliability. Scuffing, tip relief, shaft deflection and grinding stock are not checked. Use a full AGMA or ISO rating before relying on a critical gear.</p>
+    <p><em>References: ISO 21771 (geometry); ISO 53 (basic rack); AGMA 908-B89 (I and J); ANSI/AGMA 2001 (stress, allowable stress for grade 1 steel); dynamic factor by the Q<sub>v</sub> method of ANSI/AGMA 2001-C95; AGMA 913-A98 (profile shift). Checked against KHK's published profile-shift example, AGMA 908 J values, a simulated rack cut and a simulated mesh.</em></p>
     </div>
-    <div class="formula-vars">
-      <span class="fvar"><strong>W<sub>t</sub></strong> = tangential load = 2T/d</span>
-      <span class="fvar"><strong>V<sub>t</sub></strong> = pitch line velocity, ft/min</span>
-      <span class="fvar"><strong>Y</strong> = Lewis form factor (from N<sub>v</sub> = N/cos&sup3;&psi;)</span>
-      <span class="fvar">Valid for Q<sub>v</sub> = 5&ndash;11 (ANSI/AGMA 2001-D04)</span>
-    </div>
-  </div>
-
-  <div class="notes-grid">
-    <div class="note-card">
-      <strong>Lewis form factor source</strong>
-      Y is interpolated from the classic AGMA/Lewis full-depth tooth-form-factor table (14.5&deg; and 20&deg; systems, N = 10 through rack). For helical gears the virtual tooth count N<sub>v</sub> = N/cos&sup3;&psi; is used to enter the same spur-gear table &mdash; the standard practical substitute for a true helical geometry factor.
-    </div>
-    <div class="note-card">
-      <strong>What this does &mdash; and doesn't &mdash; cover</strong>
-      This is Lewis bending stress with only the AGMA dynamic factor K<sub>v</sub> applied. It does not include overload (K<sub>o</sub>), load distribution (K<sub>m</sub>), size (K<sub>s</sub>), or rim thickness (K<sub>B</sub>) factors, nor surface (pitting/contact) stress. Treat results as a first-pass bending check, not a full AGMA 2001 design verification.
-    </div>
-  </div>
-
-  <!-- ══════════════ PART 3: MATING GEAR & PROFILE SHIFT ══════════════ -->
-  <div class="part-divider">
-    <span class="part-num">III.</span>
-    <div class="part-title-block">
-      <h2>Mating Gear & Profile Shift</h2>
-      <p>Undercut avoidance and operating center distance for a pair</p>
-    </div>
-    <div class="part-rule"></div>
-  </div>
-
-  <p class="section-label">Inputs</p>
-  <div class="inputs-card">
-    <div class="inputs-grid">
-      <div class="field">
-        <label>Mating gear teeth (N<sub>2</sub>)</label>
-        <input type="number" id="inp-N2" value="48" min="4" step="1" oninput="calcAll()" />
-        <span class="field-note">Gear 1 is the gear defined in Part I &mdash; same module, pressure angle, and helix angle apply to both</span>
-      </div>
-      <div class="field" style="justify-content:flex-end">
-        <button type="button" onclick="swapGears()" style="border:1px solid var(--border-strong);border-radius:8px;background:var(--gold-pale);color:var(--gold);font-size:12px;font-weight:500;padding:9px 12px;cursor:pointer;">&#8646; Swap gear 1 &harr; gear 2</button>
-        <span class="field-note">Makes gear 2 into gear 1 (swaps N&#8596;N&#8322; and x&#8321;&#8596;x&#8322;) so Part IV can generate its geometry</span>
-      </div>
-
-      <div class="field">
-        <label>Profile shift, gear 1 (x&#8321;)</label>
-        <div class="field-row">
-          <input type="number" id="inp-x1" value="0" step="0.05" oninput="calcAll()" />
-          <button type="button" onclick="useMinX(1)" style="border:1px solid var(--border);border-radius:8px;background:var(--parchment);color:var(--ink-mid);font-size:12px;padding:0 10px;cursor:pointer;">Use min</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Profile shift, gear 2 (x&#8322;)</label>
-        <div class="field-row">
-          <input type="number" id="inp-x2" value="0" step="0.05" oninput="calcAll()" />
-          <button type="button" onclick="useMinX(2)" style="border:1px solid var(--border);border-radius:8px;background:var(--parchment);color:var(--ink-mid);font-size:12px;padding:0 10px;cursor:pointer;">Use min</button>
-          <button type="button" onclick="balanceX2()" style="border:1px solid var(--border);border-radius:8px;background:var(--parchment);color:var(--ink-mid);font-size:12px;padding:0 10px;cursor:pointer;white-space:nowrap;">= &minus;x&#8321;</button>
-        </div>
-        <span class="field-note">The &minus;x&#8321; button balances x&#8322; to hold the standard center distance</span>
-      </div>
-    </div>
-  </div>
-
-  <p class="section-label">Results</p>
-  <div class="results-grid">
-    <div class="result-card">
-      <p class="rlabel">Min. shift, gear 1 (undercut)</p>
-      <p class="rvalue" id="res-x1min">&mdash;</p>
-      <p class="runit">x&#8321; below this undercuts</p>
-      <span class="method-badge" id="res-x1min-badge">&mdash;</span>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Min. shift, gear 2 (undercut)</p>
-      <p class="rvalue" id="res-x2min">&mdash;</p>
-      <p class="runit">x&#8322; below this undercuts</p>
-      <span class="method-badge" id="res-x2min-badge">&mdash;</span>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Sum of profile shifts</p>
-      <p class="rvalue" id="res-sumx">&mdash;</p>
-      <p class="runit">x&#8321; + x&#8322;</p>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Operating pressure angle</p>
-      <p class="rvalue" id="res-awt">&mdash;</p>
-      <p class="runit">degrees, transverse</p>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Standard center distance</p>
-      <p class="rvalue" id="res-astd-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-astd-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Operating center distance</p>
-      <p class="rvalue" id="res-aw-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-aw-in">&mdash;</span><span>in</span></div></div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Gear 1 &mdash; OD / root dia.</p>
-      <p class="rvalue" id="res-da1-mm">&mdash;</p>
-      <p class="runit">mm outside dia.</p>
-      <div class="vol-sub">
-        <div class="vol-sub-row"><span id="res-df1-mm">&mdash;</span><span>mm root dia.</span></div>
-        <div class="vol-sub-row"><span id="res-da1-in">&mdash;</span><span>in outside dia.</span></div>
-        <div class="vol-sub-row"><span id="res-df1-in">&mdash;</span><span>in root dia.</span></div>
-      </div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Gear 2 &mdash; OD / root dia.</p>
-      <p class="rvalue" id="res-da2-mm">&mdash;</p>
-      <p class="runit">mm outside dia.</p>
-      <div class="vol-sub">
-        <div class="vol-sub-row"><span id="res-df2-mm">&mdash;</span><span>mm root dia.</span></div>
-        <div class="vol-sub-row"><span id="res-da2-in">&mdash;</span><span>in outside dia.</span></div>
-        <div class="vol-sub-row"><span id="res-df2-in">&mdash;</span><span>in root dia.</span></div>
-      </div>
-    </div>
-    <div class="result-card vol-card">
-      <p class="rlabel">Gear 2 &mdash; pitch diameter</p>
-      <p class="rvalue" id="res-d2-mm">&mdash;</p>
-      <p class="runit">mm</p>
-      <div class="vol-sub"><div class="vol-sub-row"><span id="res-d2-in">&mdash;</span><span>in</span></div></div>
-    </div>
-  </div>
-
-  <div class="formula-card">
-    <p class="formula-title">Undercut avoidance and operating center distance</p>
-    <div class="formula-block">x<sub>min</sub> = h*<sub>a</sub> &minus; (z&middot;sin&sup2;&phi;<sub>t</sub>) / (2&middot;cos&nbsp;&psi;)</div>
-    <div class="formula-block">inv&nbsp;&phi;<sub>wt</sub> = inv&nbsp;&phi;<sub>t</sub> + 2(x&#8321;+x&#8322;)tan&nbsp;&phi;<sub>n</sub> / (z&#8321;+z&#8322;) &nbsp;&nbsp;&nbsp; inv&nbsp;&phi; = tan&nbsp;&phi; &minus; &phi;</div>
-    <div class="formula-block">a<sub>w</sub> = a&middot;cos&nbsp;&phi;<sub>t</sub> / cos&nbsp;&phi;<sub>wt</sub> &nbsp;&nbsp;&nbsp; a = m<sub>t</sub>(z&#8321;+z&#8322;)/2</div>
-    <div class="formula-vars">
-      <span class="fvar"><strong>h*<sub>a</sub></strong> = 1.00 (standard full-depth addendum coefficient)</span>
-      <span class="fvar">Operating pressure angle &amp; center distance solved by inverting inv(&phi;) numerically</span>
-      <span class="fvar">d<sub>a</sub> = d + 2m<sub>n</sub>(1+x) &nbsp;&nbsp; d<sub>f</sub> = d &minus; 2m<sub>n</sub>(1.25&minus;x)</span>
-    </div>
-  </div>
-
-  <div class="notes-grid">
-    <div class="note-card">
-      <strong>Practical shift range</strong>
-      Keep x roughly between &minus;0.5 and +0.8 for standard cutting tools &mdash; large positive shifts risk a pointed tooth tip (top land thinner than ~0.2&times; module), and this calculator doesn't check top-land thickness. Verify tip thickness in your CAD model once geometry is generated in Part IV.
-    </div>
-    <div class="note-card">
-      <strong>Holding standard center distance</strong>
-      Setting x&#8322; = &minus;x&#8321; (the button above) keeps the sum of shifts at zero, so the operating center distance equals the standard center distance even though the pinion is corrected for undercut. This is the classic "long-and-short addendum" approach.
-    </div>
-  </div>
-
-  <div class="next-phase-card">
-    <strong>Coming next on this page:</strong> generating the actual involute tooth geometry for gear 1 (using the module, pressure angle, helix angle, and profile shift x&#8321; from above) with a downloadable DXF file you can extrude in Fusion 360, SolidWorks, or import directly into laser-cutting software.
   </div>
 </div>
-
-  <!-- ══════════════ PART 4: GEOMETRY & DXF EXPORT ══════════════ -->
-  <div class="part-divider">
-    <span class="part-num">IV.</span>
-    <div class="part-title-block">
-      <h2>Tooth Geometry & DXF Export</h2>
-      <p>Full involute profile for gear 1, ready to extrude or laser-cut</p>
-    </div>
-    <div class="part-rule"></div>
-  </div>
-
-  <p class="section-label">Inputs</p>
-  <div class="inputs-card">
-    <div class="inputs-grid">
-      <div class="field">
-        <label>Root fillet coefficient (&rho;*)</label>
-        <input type="number" id="inp-rho" value="0.38" min="0.05" max="0.6" step="0.01" oninput="calcAll()" />
-        <span class="field-note">Fraction of module; standard full-round rack tip &asymp; 0.38. Increased automatically if too small to bridge base and root circles.</span>
-      </div>
-      <div class="field">
-        <label>Center bore diameter <span style="text-transform:none;">(0 = none)</span></label>
-        <div class="field-row">
-          <input type="number" id="inp-bore" value="0" min="0" step="0.5" oninput="calcAll()" />
-          <select id="unit-bore" onchange="calcAll()">
-            <option value="mm">mm</option>
-            <option value="in">in</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label>DXF output units</label>
-        <select id="inp-dxfUnit" onchange="calcAll()">
-          <option value="mm" selected>Millimeters</option>
-          <option value="in">Inches</option>
-        </select>
-        <span class="field-note">Sets the file's $INSUNITS flag so CAD software scales it correctly on import</span>
-      </div>
-      <div class="field">
-        <label>Note</label>
-        <span class="field-note" style="margin-top:9px;">Geometry is generated for gear 1 (Part I / Part III) at profile shift x&#8321;. This is a 2D transverse-plane profile &mdash; for a helical gear, extrude with the twist angle noted below rather than a straight extrude.</span>
-      </div>
-    </div>
-  </div>
-
-  <p class="section-label">Preview</p>
-  <div class="inputs-card" style="padding:1.25rem;">
-    <canvas id="gearCanvas" width="640" height="640" style="width:100%;height:auto;max-width:520px;display:block;margin:0 auto;background:var(--parchment);border-radius:8px;"></canvas>
-    <div style="text-align:center;margin-top:14px;">
-      <button type="button" onclick="downloadDXF()" style="border:1px solid var(--border-strong);border-radius:8px;background:var(--gold-pale);color:var(--gold);font-size:13px;font-weight:500;padding:10px 20px;cursor:pointer;">&#8681; Download DXF</button>
-    </div>
-  </div>
-
-  <p class="section-label">Results</p>
-  <div class="results-grid">
-    <div class="result-card">
-      <p class="rlabel">Fillet radius used</p>
-      <p class="rvalue" id="res-rho">&mdash;</p>
-      <p class="runit">mm</p>
-      <span class="method-badge" id="res-rho-badge" style="display:none">&mdash;</span>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Tip land thickness</p>
-      <p class="rvalue" id="res-tipThick">&mdash;</p>
-      <p class="runit">&times; module (0.2 min. recommended)</p>
-      <span class="method-badge" id="res-tip-badge">&mdash;</span>
-    </div>
-    <div class="result-card">
-      <p class="rlabel">Twist angle (for helical extrude)</p>
-      <p class="rvalue" id="res-twist">&mdash;</p>
-      <p class="runit" id="res-twist-unit">&mdash;</p>
-    </div>
-  </div>
-
-  <div class="formula-card">
-    <p class="formula-title">Involute flank and root fillet construction</p>
-    <div class="formula-block">x(t) = r<sub>b</sub>(cos t + t&middot;sin t) &nbsp;&nbsp;&nbsp; y(t) = r<sub>b</sub>(sin t &minus; t&middot;cos t)</div>
-    <div class="formula-block">inv(t) = t &minus; arctan(t) &nbsp;&nbsp;&nbsp; &psi;(&rho;) = &psi;<sub>r</sub> + inv(t<sub>r</sub>) &minus; inv(t)</div>
-    <div class="formula-block">Root fillet: circular arc of radius &rho;*&middot;m<sub>n</sub>, tangent to the root circle and to the involute flank's base point</div>
-    <div class="formula-vars">
-      <span class="fvar">Flank sampled parametrically in roll angle t from the root/base circle to the outside circle</span>
-      <span class="fvar">Fillet found via tangent-circle intersection (root circle &cap; circle of radius &rho; centered on the flank's base point)</span>
-      <span class="fvar">Full gear built by rotating one tooth N&minus;1 times about the gear center</span>
-    </div>
-  </div>
-
-  <div class="notes-grid">
-    <div class="note-card">
-      <strong>What the fillet is &mdash; and isn't</strong>
-      This is a constant-radius circular arc tangent to the root and flank, not a true hob-generated trochoid. It's the standard simplification used by most quick gear-profile tools and is entirely adequate for extruded, printed, or laser-cut parts. If you need the exact hobbed root form for a high-load application, that requires simulating the generating rack's cutting motion &mdash; out of scope here.
-    </div>
-    <div class="note-card">
-      <strong>Helical gears need a twisted extrude</strong>
-      The DXF is the 2D transverse profile only. A straight extrude of it gives you a spur-equivalent shape, not a true helical tooth. In Fusion 360, use Extrude &rarr; Twist Angle; in SolidWorks, use a Helical Sweep along the axis. The twist angle for a given face width F is 360&deg;&middot;F/Lead, shown above.
-    </div>
-  </div>
-
-
-<footer>
-  <span class="footer-name">Jesse Philippi</span>
-  <span class="footer-year">&copy; 2026</span>
-</footer>
+<div id="sheets"></div>
+<footer><span>Jesse Philippi</span><span>&copy; 2026</span></footer>
 
 <script>
-// ══════════════ Unit conversion helpers ══════════════
-const MM_PER_IN = 25.4;
-const toN = { N: 1, lbf: 4.4482216152605 };
-const toNmm = { Nmm: 1, Nm: 1000, lbfin: 112.98497884239 };
+/* ══════════════ Gear core — internal units: mm, N, MPa, radians ══════════════ */
+const D2R = Math.PI / 180;
+const inv = a => Math.tan(a) - a;
 
-function fmt(v, sig) {
-  if (!isFinite(v) || v === null) return '—';
-  if (v === 0) return '0';
-  if (Math.abs(v) >= 1e6)  return v.toExponential(3);
-  if (Math.abs(v) >= 1000) return v.toLocaleString(undefined, { maximumFractionDigits: 1 });
-  if (Math.abs(v) >= 0.01) return parseFloat(v.toPrecision(sig || 5)).toString();
-  return v.toExponential(3);
-}
-
-// ══════════════ Lewis form factor tables (AGMA/Lewis classic, full depth) ══════════════
-// Keys = number of teeth (1000 stands in for "rack" — the curve is flat by that point)
-const Y_TABLE = {
-  14.5: {10:0.176,11:0.192,12:0.210,13:0.223,14:0.236,15:0.245,16:0.255,17:0.264,18:0.270,19:0.277,20:0.283,22:0.292,24:0.302,26:0.308,28:0.314,30:0.318,32:0.322,34:0.325,36:0.329,38:0.332,40:0.336,45:0.340,50:0.346,55:0.352,60:0.355,65:0.358,70:0.360,75:0.361,80:0.363,90:0.366,100:0.368,150:0.375,200:0.378,300:0.382,1000:0.390},
-  20:   {10:0.201,11:0.226,12:0.245,13:0.264,14:0.276,15:0.289,16:0.295,17:0.302,18:0.308,19:0.314,20:0.320,22:0.330,24:0.337,26:0.344,28:0.352,30:0.358,32:0.364,34:0.370,36:0.377,38:0.383,40:0.389,45:0.399,50:0.408,55:0.415,60:0.421,65:0.425,70:0.429,75:0.433,80:0.436,90:0.442,100:0.446,150:0.458,200:0.463,300:0.471,1000:0.484}
-};
-
-function interpY(N, phiKey) {
-  const table = Y_TABLE[phiKey];
-  const keys = Object.keys(table).map(Number).sort((a,b)=>a-b);
-  if (N <= keys[0]) return table[keys[0]];
-  if (N >= keys[keys.length-1]) return table[keys[keys.length-1]];
-  for (let i = 0; i < keys.length-1; i++) {
-    if (N >= keys[i] && N <= keys[i+1]) {
-      const frac = (N - keys[i]) / (keys[i+1] - keys[i]);
-      return table[keys[i]] + frac * (table[keys[i+1]] - table[keys[i]]);
-    }
-  }
-}
-
-// ══════════════ UI toggles ══════════════
-function onGearTypeChange() {
-  const isHelical = document.getElementById('inp-gearType').value === 'helical';
-  document.getElementById('lbl-helix').style.display = isHelical ? '' : 'none';
-  document.getElementById('inp-helix').style.display = isHelical ? '' : 'none';
-  calcAll();
-}
-function onPitchModeChange() {
-  const mode = document.getElementById('inp-pitchMode').value;
-  const val = document.getElementById('inp-pitchVal');
-  val.value = mode === 'module' ? 2 : 12;
-  calcAll();
-}
-document.getElementById('inp-phin').addEventListener('change', function() {
-  document.getElementById('field-phin-custom').style.display = this.value === 'custom' ? '' : 'none';
-  calcAll();
-});
-function onLoadModeChange() {
-  const mode = document.getElementById('inp-loadMode').value;
-  document.getElementById('field-torque').style.display = mode === 'torque' ? '' : 'none';
-  document.getElementById('field-force').style.display = mode === 'force' ? '' : 'none';
-  calcAll();
-}
-
-// ══════════════ Main calculation ══════════════
-// Shared gear state, populated by calcSizing(), consumed by calcStress()
-window.G = {};
-
-function calcSizing() {
-  const gearType = document.getElementById('inp-gearType').value;
-  const psiDeg = gearType === 'helical' ? (parseFloat(document.getElementById('inp-helix').value) || 0) : 0;
-  const pitchMode = document.getElementById('inp-pitchMode').value;
-  const pitchVal = parseFloat(document.getElementById('inp-pitchVal').value) || 0;
-  const N = parseFloat(document.getElementById('inp-N').value) || 0;
-  const phinSel = document.getElementById('inp-phin').value;
-  const phinDeg = phinSel === 'custom' ? (parseFloat(document.getElementById('inp-phin-custom').value) || 20) : parseFloat(phinSel);
-  const F_raw = parseFloat(document.getElementById('inp-F').value) || 0;
-  const F_unit = document.getElementById('unit-F').value;
-  const F_mm = F_unit === 'mm' ? F_raw : F_raw * MM_PER_IN;
-
-  const ids = ['res-d-mm','res-d-in','res-da-mm','res-da-in','res-df-mm','res-df-in','res-db-mm','res-db-in',
-               'res-pt-mm','res-pt-in','res-ht-mm','res-ht-in','res-phit','res-equivPitch','res-lead-mm','res-lead-in'];
-
-  if (!N || N < 4 || !pitchVal || !F_mm || psiDeg >= 90) {
-    ids.forEach(id => document.getElementById(id).textContent = '—');
-    G.valid = false;
-    return;
-  }
-
-  const mn_mm = pitchMode === 'module' ? pitchVal : MM_PER_IN / pitchVal;
-  const psi = psiDeg * Math.PI / 180;
-  const phin = phinDeg * Math.PI / 180;
-
-  const mt_mm = mn_mm / Math.cos(psi);
-  const d_mm = N * mt_mm;
-  const phit = Math.atan(Math.tan(phin) / Math.cos(psi));
-  const a_mm = mn_mm;
-  const b_mm = 1.25 * mn_mm;
-  const da_mm = d_mm + 2 * a_mm;
-  const df_mm = d_mm - 2 * b_mm;
-  const db_mm = d_mm * Math.cos(phit);
-  const pt_mm = Math.PI * mt_mm;
-  const ht_mm = a_mm + b_mm;
-  const lead_mm = psiDeg > 0 ? Math.PI * d_mm / Math.tan(psi) : null;
-
-  document.getElementById('res-d-mm').textContent = fmt(d_mm);
-  document.getElementById('res-d-in').textContent = fmt(d_mm / MM_PER_IN);
-  document.getElementById('res-da-mm').textContent = fmt(da_mm);
-  document.getElementById('res-da-in').textContent = fmt(da_mm / MM_PER_IN);
-  document.getElementById('res-df-mm').textContent = fmt(df_mm);
-  document.getElementById('res-df-in').textContent = fmt(df_mm / MM_PER_IN);
-  document.getElementById('res-db-mm').textContent = fmt(db_mm);
-  document.getElementById('res-db-in').textContent = fmt(db_mm / MM_PER_IN);
-  document.getElementById('res-pt-mm').textContent = fmt(pt_mm);
-  document.getElementById('res-pt-in').textContent = fmt(pt_mm / MM_PER_IN);
-  document.getElementById('res-ht-mm').textContent = fmt(ht_mm);
-  document.getElementById('res-ht-in').textContent = fmt(ht_mm / MM_PER_IN);
-  document.getElementById('res-phit').textContent = fmt(phit * 180 / Math.PI, 4);
-
-  if (pitchMode === 'module') {
-    document.getElementById('res-equivPitch').textContent = fmt(MM_PER_IN / mn_mm);
-    document.getElementById('res-equivPitch-unit').textContent = 'normal DP, 1/in';
-  } else {
-    document.getElementById('res-equivPitch').textContent = fmt(mn_mm);
-    document.getElementById('res-equivPitch-unit').textContent = 'normal module, mm';
-  }
-
-  if (lead_mm !== null) {
-    document.getElementById('res-lead-mm').textContent = fmt(lead_mm);
-    document.getElementById('res-lead-in').textContent = fmt(lead_mm / MM_PER_IN);
-  } else {
-    document.getElementById('res-lead-mm').textContent = 'N/A — spur';
-    document.getElementById('res-lead-in').textContent = '—';
-  }
-
-  G = { valid: true, N, psi, psiDeg, phinDeg, phin, phit, d_mm, mt_mm, mn_mm, F_mm };
-}
-
-// ══════════════ Involute function helpers ══════════════
-function invFn(phi) { return Math.tan(phi) - phi; } // phi in radians
-function invInverse(target) {
-  // Newton-Raphson solve for phi such that tan(phi) - phi = target
-  let phi = 0.4; // reasonable starting guess (~23 deg)
+// Inverse involute by Newton-Raphson. d(inv)/da = tan²a
+function invInverse(v) {
+  if (!(v > 0)) return NaN;
+  let a = v < 1.5 ? Math.min(1.3, Math.cbrt(3 * v)) : 1.3;
   for (let i = 0; i < 60; i++) {
-    const f = Math.tan(phi) - phi - target;
-    const fp = Math.pow(1 / Math.cos(phi), 2) - 1; // sec^2(phi) - 1
-    if (Math.abs(fp) < 1e-12) break;
-    const next = phi - f / fp;
-    if (next <= 0 || next >= Math.PI / 2) break; // stay in valid range
-    if (Math.abs(next - phi) < 1e-12) { phi = next; break; }
-    phi = next;
+    const t = Math.tan(a), d = (t - a - v) / (t * t);
+    a -= d;
+    if (a <= 0) a = 1e-4;
+    if (a >= 1.55) a = 1.549;
+    if (Math.abs(d) < 1e-14) break;
   }
-  return phi;
+  return a;
 }
 
-function useMinX(which) {
-  if (!G.valid) return;
-  const N2 = parseFloat(document.getElementById('inp-N2').value) || 0;
-  if (!N2) return;
-  const z = which === 1 ? G.N : N2;
-  const xmin = 1 - (z * Math.pow(Math.sin(G.phit), 2)) / (2 * Math.cos(G.psi));
-  document.getElementById(which === 1 ? 'inp-x1' : 'inp-x2').value = Math.max(0, xmin).toFixed(3);
-  calcAll();
-}
-function balanceX2() {
-  const x1 = parseFloat(document.getElementById('inp-x1').value) || 0;
-  document.getElementById('inp-x2').value = (-x1).toFixed(3);
-  calcAll();
-}
-function swapGears() {
-  const N = document.getElementById('inp-N');
-  const N2 = document.getElementById('inp-N2');
-  const x1 = document.getElementById('inp-x1');
-  const x2 = document.getElementById('inp-x2');
-  const tmpN = N.value, tmpX = x1.value;
-  N.value = N2.value; N2.value = tmpN;
-  x1.value = x2.value; x2.value = tmpX;
-  calcAll();
+/* p: { m (normal module), an (normal pressure angle), beta, z1, z2, ha, hf, rho, j (circular backlash, transverse), b } */
+function basics(p) {
+  const at = Math.atan(Math.tan(p.an) / Math.cos(p.beta));
+  const mt = p.m / Math.cos(p.beta);
+  const betab = Math.asin(Math.sin(p.beta) * Math.cos(p.an));
+  // cutter tip radius cannot exceed a full-round tip
+  const rhoMax = (Math.PI / 4 - p.hf * Math.tan(p.an)) * Math.cos(p.an) / (1 - Math.sin(p.an));
+  const rho = Math.max(0, Math.min(p.rho, rhoMax));
+  const a = mt * (p.z1 + p.z2) / 2;
+  const hEff = p.hf - rho * (1 - Math.sin(p.an));            // straight-sided depth of the cutter
+  const xmin = z => hEff - z * Math.sin(at) ** 2 / (2 * Math.cos(p.beta));
+  return { at, mt, betab, rho, rhoClamped: p.rho > rhoMax + 1e-9, a, xmin1: xmin(p.z1), xmin2: xmin(p.z2),
+           pbt: Math.PI * mt * Math.cos(at), dxThin: (p.j / 2) * Math.cos(p.beta) / (2 * p.m * Math.tan(p.an)) };
 }
 
-function calcMating() {
-  const ids = ['res-x1min','res-x2min','res-sumx','res-awt','res-astd-mm','res-astd-in','res-aw-mm','res-aw-in',
-               'res-da1-mm','res-da1-in','res-df1-mm','res-df1-in','res-da2-mm','res-da2-in','res-df2-mm','res-df2-in',
-               'res-d2-mm','res-d2-in'];
-  const x1Badge = document.getElementById('res-x1min-badge');
-  const x2Badge = document.getElementById('res-x2min-badge');
-
-  const N2 = parseFloat(document.getElementById('inp-N2').value) || 0;
-  if (!G.valid || !N2 || N2 < 4) {
-    ids.forEach(id => document.getElementById(id).textContent = '—');
-    x1Badge.style.display = 'none';
-    x2Badge.style.display = 'none';
-    return;
-  }
-
-  const x1 = parseFloat(document.getElementById('inp-x1').value) || 0;
-  const x2 = parseFloat(document.getElementById('inp-x2').value) || 0;
-  const N1 = G.N;
-
-  const x1min = 1 - (N1 * Math.pow(Math.sin(G.phit), 2)) / (2 * Math.cos(G.psi));
-  const x2min = 1 - (N2 * Math.pow(Math.sin(G.phit), 2)) / (2 * Math.cos(G.psi));
-
-  document.getElementById('res-x1min').textContent = fmt(x1min, 4);
-  document.getElementById('res-x2min').textContent = fmt(x2min, 4);
-
-  x1Badge.style.display = '';
-  if (x1 < x1min - 1e-6) { x1Badge.textContent = 'x' + '\u2081' + ' undercuts gear 1'; x1Badge.className = 'method-badge bad'; }
-  else { x1Badge.textContent = 'Gear 1 OK'; x1Badge.className = 'method-badge good'; }
-
-  x2Badge.style.display = '';
-  if (x2 < x2min - 1e-6) { x2Badge.textContent = 'x' + '\u2082' + ' undercuts gear 2'; x2Badge.className = 'method-badge bad'; }
-  else { x2Badge.textContent = 'Gear 2 OK'; x2Badge.className = 'method-badge good'; }
-
-  const sumX = x1 + x2;
-  document.getElementById('res-sumx').textContent = fmt(sumX, 4);
-
-  const invPhit = invFn(G.phit);
-  const invPhiwt = invPhit + (2 * sumX * Math.tan(G.phin)) / (N1 + N2);
-  const phiwt = invInverse(invPhiwt);
-
-  const a_std_mm = G.mt_mm * (N1 + N2) / 2;
-  const aw_mm = a_std_mm * Math.cos(G.phit) / Math.cos(phiwt);
-
-  document.getElementById('res-awt').textContent = fmt(phiwt * 180 / Math.PI, 4);
-  document.getElementById('res-astd-mm').textContent = fmt(a_std_mm);
-  document.getElementById('res-astd-in').textContent = fmt(a_std_mm / MM_PER_IN);
-  document.getElementById('res-aw-mm').textContent = fmt(aw_mm);
-  document.getElementById('res-aw-in').textContent = fmt(aw_mm / MM_PER_IN);
-
-  const d1_mm = N1 * G.mt_mm;
-  const d2_mm = N2 * G.mt_mm;
-  const da1_mm = d1_mm + 2 * G.mn_mm * (1 + x1);
-  const df1_mm = d1_mm - 2 * G.mn_mm * (1.25 - x1);
-  const da2_mm = d2_mm + 2 * G.mn_mm * (1 + x2);
-  const df2_mm = d2_mm - 2 * G.mn_mm * (1.25 - x2);
-
-  document.getElementById('res-da1-mm').textContent = fmt(da1_mm);
-  document.getElementById('res-da1-in').textContent = fmt(da1_mm / MM_PER_IN);
-  document.getElementById('res-df1-mm').textContent = fmt(df1_mm);
-  document.getElementById('res-df1-in').textContent = fmt(df1_mm / MM_PER_IN);
-  document.getElementById('res-da2-mm').textContent = fmt(da2_mm);
-  document.getElementById('res-da2-in').textContent = fmt(da2_mm / MM_PER_IN);
-  document.getElementById('res-df2-mm').textContent = fmt(df2_mm);
-  document.getElementById('res-df2-in').textContent = fmt(df2_mm / MM_PER_IN);
-  document.getElementById('res-d2-mm').textContent = fmt(d2_mm);
-  document.getElementById('res-d2-in').textContent = fmt(d2_mm / MM_PER_IN);
+function fitCentre(p, B, sum) {           // centre distance that matches a total modification
+  const aw = invInverse(inv(B.at) + 2 * Math.tan(p.an) * sum / (p.z1 + p.z2));
+  return B.a * Math.cos(B.at) / Math.cos(aw);
+}
+function fitSum(p, B, aw) {               // total modification that matches a centre distance
+  const c = B.a * Math.cos(B.at) / aw;
+  if (!(c < 1)) return NaN;
+  return (inv(Math.acos(c)) - inv(B.at)) * (p.z1 + p.z2) / (2 * Math.tan(p.an));
 }
 
-function calcStress() {
-  const idsWt = ['res-Wt-N','res-Wt-lbf','res-Vt-fpm','res-Vt-ms','res-Y','res-Nv','res-Kv','res-sigma-psi','res-sigma-ksi','res-sigma-MPa','res-SF'];
-  const kvBadge = document.getElementById('res-Kv-badge');
-  const sfBadge = document.getElementById('res-SF-badge');
-
-  if (!G.valid) {
-    idsWt.forEach(id => document.getElementById(id).textContent = '—');
-    kvBadge.style.display = 'none';
-    sfBadge.style.display = 'none';
-    return;
+/* Trochoid cut by the rack tip arc. beta = 0 with virtual z gives the normal-plane tooth.
+   Returns [{r, th}] root → flank; th = tooth half-angle at radius r. */
+function fillet(m, an, beta, z, xE, hf, rhoC, n) {
+  const cb = Math.cos(beta), at = Math.atan(Math.tan(an) / cb), r = m * z / cb / 2;
+  const rho = rhoC * m, vc = (xE - hf) * m + rho;
+  const uc = Math.PI * m / 4 + (vc - xE * m) * Math.tan(an) - rho / Math.cos(an);
+  const out = [{ r: r + (xE - hf) * m, th: Math.PI / z }];                     // middle of the tooth space
+  for (let i = 0; i <= n; i++) {
+    const f = Math.PI / 2 - (Math.PI / 2 - an) * i / n;
+    const u = (uc + rho * Math.cos(f)) / cb, v = vc - rho * Math.sin(f);
+    const uP = u + v * cb * Math.cos(f) / Math.sin(f);
+    const ph = Math.atan2(u - uP, r + v) + uP / r;
+    out.push({ r: Math.hypot(u - uP, r + v), th: Math.PI / z - ph });
   }
-
-  const loadMode = document.getElementById('inp-loadMode').value;
-  const rpm = parseFloat(document.getElementById('inp-rpm').value) || 0;
-  const Qv = parseFloat(document.getElementById('inp-Qv').value);
-
-  let Wt_N;
-  if (loadMode === 'torque') {
-    const T_raw = parseFloat(document.getElementById('inp-T').value) || 0;
-    const T_unit = document.getElementById('unit-T').value;
-    const T_Nmm = T_raw * toNmm[T_unit];
-    Wt_N = 2 * T_Nmm / G.d_mm;
-  } else {
-    const Wt_raw = parseFloat(document.getElementById('inp-Wt').value) || 0;
-    const Wt_unit = document.getElementById('unit-Wt').value;
-    Wt_N = Wt_raw * toN[Wt_unit];
-  }
-
-  if (!Wt_N || !rpm) {
-    idsWt.forEach(id => document.getElementById(id).textContent = '—');
-    kvBadge.style.display = 'none';
-    sfBadge.style.display = 'none';
-    return;
-  }
-
-  const d_in = G.d_mm / MM_PER_IN;
-  const Vt_fpm = Math.PI * d_in * rpm / 12;
-  const Vt_ms = Vt_fpm * 0.00508;
-
-  const Nv = G.N / Math.pow(Math.cos(G.psi), 3);
-  const phiKey = (G.phinDeg === 14.5) ? 14.5 : 20; // custom/25° falls back to 20° table
-  const Y = interpY(Nv, phiKey);
-
-  const B = 0.25 * Math.pow(12 - Qv, 2/3);
-  const A = 50 + 56 * (1 - B);
-  const Kv = Math.pow((A + Math.sqrt(Vt_fpm)) / A, B);
-  const Vmax = Math.pow(A + (Qv - 3), 2);
-
-  const sigma_MPa = (Wt_N * Kv) / (G.F_mm * G.mt_mm * Y);
-  const sigma_psi = sigma_MPa * 145.037738;
-  const sigma_ksi = sigma_psi / 1000;
-
-  document.getElementById('res-Wt-N').textContent = fmt(Wt_N);
-  document.getElementById('res-Wt-lbf').textContent = fmt(Wt_N / toN.lbf);
-  document.getElementById('res-Vt-fpm').textContent = fmt(Vt_fpm);
-  document.getElementById('res-Vt-ms').textContent = fmt(Vt_ms);
-  document.getElementById('res-Y').textContent = fmt(Y, 4);
-  document.getElementById('res-Nv').textContent = (G.psiDeg > 0 ? 'Nv = ' + fmt(Nv, 4) : 'N = ' + G.N) + ' · ' + phiKey + '° table';
-  document.getElementById('res-Kv').textContent = fmt(Kv, 4);
-  document.getElementById('res-sigma-psi').textContent = fmt(sigma_psi);
-  document.getElementById('res-sigma-ksi').textContent = fmt(sigma_ksi);
-  document.getElementById('res-sigma-MPa').textContent = fmt(sigma_MPa);
-
-  kvBadge.style.display = '';
-  if (Vt_fpm > Vmax) {
-    kvBadge.textContent = 'V exceeds Qv rating (max ' + fmt(Vmax) + ' ft/min)';
-    kvBadge.className = 'method-badge bad';
-  } else {
-    kvBadge.textContent = 'Qv ' + Qv + ' valid to ' + fmt(Vmax) + ' ft/min';
-    kvBadge.className = 'method-badge good';
-  }
-
-  const allowRaw = parseFloat(document.getElementById('inp-allow').value);
-  const allowUnit = document.getElementById('unit-allow').value;
-  if (allowRaw && allowRaw > 0) {
-    let allow_psi;
-    if (allowUnit === 'psi') allow_psi = allowRaw;
-    else if (allowUnit === 'ksi') allow_psi = allowRaw * 1000;
-    else allow_psi = allowRaw * 145.037738; // MPa -> psi
-    const SF = allow_psi / sigma_psi;
-    document.getElementById('res-SF').textContent = fmt(SF, 4);
-    sfBadge.style.display = '';
-    if (SF >= 2) { sfBadge.textContent = 'Comfortable margin'; sfBadge.className = 'method-badge good'; }
-    else if (SF >= 1) { sfBadge.textContent = 'Positive but tight'; sfBadge.className = 'method-badge warn'; }
-    else { sfBadge.textContent = 'Exceeds allowable'; sfBadge.className = 'method-badge bad'; }
-  } else {
-    document.getElementById('res-SF').textContent = '—';
-    sfBadge.style.display = 'none';
-  }
+  return out;
 }
 
-// ══════════════ Part IV: involute tooth geometry & DXF export ══════════════
-function toothInv(t) { return t - Math.atan(t); }
-
-// Builds one tooth's right-flank + fillet in a LOCAL frame where the tooth
-// centerline sits at angle 0. Right flank occupies positive angles.
-function buildToothLocal(N, mn, phin, psi, x, rhoStarIn) {
-  const mt = mn / Math.cos(psi);
-  const phit = Math.atan(Math.tan(phin) / Math.cos(psi));
-  const r = N * mt / 2;
-  const rb = r * Math.cos(phit);
-  const ra = r + mn * (1 + x);
-  let rf = r - mn * (1.25 - x);
-  if (rf < mn * 0.05) rf = mn * 0.05; // guard against degenerate/negative root radius
-
-  const st = mt * (Math.PI / 2 + 2 * x * Math.tan(phin));
-  const halfAngle = st / (2 * r);
-  const t_r = Math.sqrt(Math.max(0, (r / rb) ** 2 - 1));
-  const K = halfAngle + toothInv(t_r);
-  const t_max = Math.sqrt(Math.max(0, (ra / rb) ** 2 - 1));
-
-  const rootAboveBase = rf >= rb;
-  const t_start = rootAboveBase ? Math.sqrt(Math.max(0, (rf / rb) ** 2 - 1)) : 0;
-
-  const NSAMPLES = 16;
-  const rightFlank = [];
-  for (let i = 0; i <= NSAMPLES; i++) {
-    const t = t_start + (t_max - t_start) * i / NSAMPLES;
-    const rho = rb * Math.sqrt(1 + t * t);
-    const ang = K - toothInv(t);
-    rightFlank.push({ x: rho * Math.cos(ang), y: rho * Math.sin(ang), ang });
-  }
-  const tipHalfAngle = rightFlank[rightFlank.length - 1].ang;
-
-  let filletArcRight = [];
-  let rootTangentAngleRight;
-  let rhoFillet = rhoStarIn * mn;
-  let filletWasBumped = false;
-  let T = null;
-
-  if (!rootAboveBase) {
-    const E = rightFlank[0];
-    // The involute meets the base circle radially, so its tangent there points
-    // along OE. For the fillet to be tangent to the FLANK (not just pass through
-    // E), its center must lie on the perpendicular to OE at E, at distance rhoFillet.
-    // That fixes |Fc| = sqrt(rb^2 + rhoFillet^2) regardless of which side is chosen.
-    const minR2 = (rb * rb - rf * rf) / (2 * rf); // min radius for that circle to reach the root circle
-    let R2 = rhoFillet;
-    if (R2 < minR2) { R2 = minR2 * 1.001 + 1e-6; filletWasBumped = true; }
-    rhoFillet = R2;
-
-    const ux = E.x / rb, uy = E.y / rb;
-    const cand1 = { x: E.x - R2 * uy, y: E.y + R2 * ux };
-    const cand2 = { x: E.x + R2 * uy, y: E.y - R2 * ux };
-    const ang1 = Math.atan2(cand1.y, cand1.x);
-    const ang2 = Math.atan2(cand2.y, cand2.x);
-    const Fc = ang1 > ang2 ? cand1 : cand2; // further from centerline = valley side
-    const dd = Math.hypot(Fc.x, Fc.y);
-
-    // intersect fillet circle (Fc, R2) with the root circle (O, rf)
-    const a_ = (dd * dd + rf * rf - R2 * R2) / (2 * dd);
-    const h2 = Math.max(0, rf * rf - a_ * a_);
-    const h = Math.sqrt(h2);
-    const fux = Fc.x / dd, fuy = Fc.y / dd;
-    const fpx = -fuy, fpy = fux;
-    const Mx = a_ * fux, My = a_ * fuy;
-    const cT1 = { x: Mx + h * fpx, y: My + h * fpy };
-    const cT2 = { x: Mx - h * fpx, y: My - h * fpy };
-    const angFc = Math.atan2(Fc.y, Fc.x);
-    T = (Math.abs(Math.atan2(cT1.y, cT1.x) - angFc) < Math.abs(Math.atan2(cT2.y, cT2.x) - angFc)) ? cT1 : cT2;
-    rootTangentAngleRight = Math.atan2(T.y, T.x);
-
-    const startAng = Math.atan2(E.y - Fc.y, E.x - Fc.x);
-    const endAng = Math.atan2(T.y - Fc.y, T.x - Fc.x);
-    let sweep = endAng - startAng;
-    while (sweep <= -Math.PI) sweep += 2 * Math.PI;
-    while (sweep > Math.PI) sweep -= 2 * Math.PI;
-    const NF = 10;
-    for (let i = 1; i <= NF; i++) {
-      const a2 = startAng + sweep * i / NF;
-      filletArcRight.push({ x: Fc.x + R2 * Math.cos(a2), y: Fc.y + R2 * Math.sin(a2) });
+function gearBody(p, B, z, x, ra, n) {
+  const r = B.mt * z / 2, rb = r * Math.cos(B.at), xE = x - B.dxThin;
+  const s = (p.m * (Math.PI / 2 + 2 * xE * Math.tan(p.an))) / Math.cos(p.beta);  // transverse thickness at reference circle
+  const half = q => s / (2 * r) + inv(B.at) - inv(Math.acos(Math.min(1, rb / q)));
+  const tro = fillet(p.m, p.an, p.beta, z, xE, p.hf, B.rho, n || 48);
+  const xmin = z === p.z1 ? B.xmin1 : B.xmin2;
+  let rForm = Math.max(rb, tro[tro.length - 1].r);
+  if (xE < xmin) {                                                              // undercut: find where trochoid leaves the involute
+    rForm = rb;
+    for (let i = tro.length - 1; i > 1; i--) {
+      if (tro[i].r <= rb) break;
+      if (tro[i].th < half(tro[i].r)) {
+        const A = tro[i], C = tro[Math.min(i + 1, tro.length - 1)];
+        const da = A.th - half(A.r), dc = C.th - half(C.r), t = dc - da ? -da / (dc - da) : 0;
+        rForm = A.r + (C.r - A.r) * Math.max(0, Math.min(1, t));
+        break;
+      }
     }
-  } else {
-    T = { x: rf * Math.cos(rightFlank[0].ang), y: rf * Math.sin(rightFlank[0].ang) };
-    rootTangentAngleRight = rightFlank[0].ang;
   }
-
-  return { r, rb, ra, rf, K, halfAngle, tipHalfAngle, rightFlank, filletArcRight, rootTangentAngleRight, rhoFillet, filletWasBumped };
+  const sta = 2 * ra * half(ra), ba = Math.atan(Math.tan(p.beta) * ra / r);
+  return { z, x, xE, r, rb, ra, rf: r + (xE - p.hf) * p.m, s, half, tro, rForm, tip: sta * Math.cos(ba), xmin };
 }
 
-function rotatePt(p, a) {
-  const c = Math.cos(a), s = Math.sin(a);
-  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
-}
-
-// Assembles the full N-tooth closed outline (array of {x,y}) from one tooth's local geometry.
-function buildFullOutline(tooth, N) {
-  const pts = [];
-  const halfPitch = Math.PI / N;
-  const rootHalfSweep = halfPitch - tooth.rootTangentAngleRight; // angular gap on either side of tooth reserved for root arc
-
-  for (let k = 0; k < N; k++) {
-    const thetaC = k * 2 * Math.PI / N;
-
-    // left root tangent
-    const Tleft = { x: tooth.rf * Math.cos(-tooth.rootTangentAngleRight), y: tooth.rf * Math.sin(-tooth.rootTangentAngleRight) };
-    pts.push(rotatePt(Tleft, thetaC));
-
-    // left fillet: mirror of right fillet, reversed (root -> base order)
-    const leftFillet = tooth.filletArcRight.slice().reverse().map(p => ({ x: p.x, y: -p.y }));
-    leftFillet.forEach(p => pts.push(rotatePt(p, thetaC)));
-
-    // left flank: mirror of right flank (t increasing = base -> tip)
-    tooth.rightFlank.forEach(p => pts.push(rotatePt({ x: p.x, y: -p.y }, thetaC)));
-
-    // tip arc: left tip -> right tip
-    const NT = 6;
-    for (let i = 1; i < NT; i++) {
-      const a2 = -tooth.tipHalfAngle + (2 * tooth.tipHalfAngle) * i / NT;
-      pts.push(rotatePt({ x: tooth.ra * Math.cos(a2), y: tooth.ra * Math.sin(a2) }, thetaC));
-    }
-
-    // right flank: tip -> base
-    tooth.rightFlank.slice().reverse().forEach(p => pts.push(rotatePt(p, thetaC)));
-
-    // right fillet: base -> root
-    tooth.filletArcRight.forEach(p => pts.push(rotatePt(p, thetaC)));
-
-    const Tright = { x: tooth.rf * Math.cos(tooth.rootTangentAngleRight), y: tooth.rf * Math.sin(tooth.rootTangentAngleRight) };
-    pts.push(rotatePt(Tright, thetaC));
-
-    // root arc across to next tooth's left root tangent
-    const nextThetaC = (k + 1) * 2 * Math.PI / N;
-    const startAng = thetaC + tooth.rootTangentAngleRight;
-    const endAng = nextThetaC - tooth.rootTangentAngleRight;
-    const NR = 6;
-    for (let i = 1; i < NR; i++) {
-      const a2 = startAng + (endAng - startAng) * i / NR;
-      pts.push({ x: tooth.rf * Math.cos(a2), y: tooth.rf * Math.sin(a2) });
-    }
+/* Closed half-profile points root→tip as [r, half-angle] */
+function halfProfile(g, nInv) {
+  const pts = g.tro.filter(q => q.r < g.rForm - 1e-9).map(q => [q.r, q.th]);
+  const t0 = Math.sqrt(Math.max(0, (g.rForm / g.rb) ** 2 - 1)), t1 = Math.sqrt((g.ra / g.rb) ** 2 - 1);
+  for (let i = 0; i <= nInv; i++) {                                             // equal steps in roll angle
+    const t = t0 + (t1 - t0) * i / nInv, q = g.rb * Math.sqrt(1 + t * t);
+    pts.push([q, g.half(q)]);
   }
   return pts;
 }
 
-function drawGear(points, ra, boreR_mm) {
-  const canvas = document.getElementById('gearCanvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  if (!points || !points.length) return;
-
-  const margin = 30;
-  const scale = (Math.min(W, H) - 2 * margin) / (2 * ra);
-  const cx = W / 2, cy = H / 2;
-  const toCanvas = (p) => ({ x: cx + p.x * scale, y: cy - p.y * scale });
-
-  ctx.strokeStyle = '#8a6d2f';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  points.forEach((p, i) => {
-    const c = toCanvas(p);
-    if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
-  });
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(201,168,76,0.18)';
-  ctx.fill();
-  ctx.stroke();
-
-  if (boreR_mm > 0) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, boreR_mm * scale, 0, 2 * Math.PI);
-    ctx.strokeStyle = '#5a4e38';
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
+/* AGMA 908-B89 bending geometry factor J, critical section found on the true generated fillet */
+function jFactor(p, B, g, mate, aw, c) {
+  const cb = Math.cos(p.beta), zn = g.z / cb ** 3, zm = mate.z / cb ** 3, m = p.m;
+  const rn = m * zn / 2, rnb = rn * Math.cos(p.an), rna = rn + (g.ra - g.r);
+  const rm = m * zm / 2, rmb = rm * Math.cos(p.an), rma = rm + (mate.ra - mate.r);
+  const phnr = Math.asin(Math.cos(B.betab) * Math.sin(c.awt));
+  let tW;                                                                       // tan of pressure angle at the load point
+  if (c.conv) tW = Math.sqrt((rna / rnb) ** 2 - 1);
+  else {
+    const C6 = (rnb + rmb) * Math.tan(phnr), C1 = C6 - Math.sqrt(rma ** 2 - rmb ** 2), C5 = Math.sqrt(rna ** 2 - rnb ** 2);
+    tW = Math.min(C5, Math.max(0, C1) + Math.PI * m * Math.cos(p.an)) / rnb;
   }
-
-  // center mark
-  ctx.strokeStyle = 'rgba(90,78,56,0.4)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
-  ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
-  ctx.stroke();
+  const sn = m * (Math.PI / 2 + 2 * g.xE * Math.tan(p.an));
+  const phL = tW - (sn / (2 * rn) + inv(p.an));
+  const rL = rnb / Math.cos(phL);
+  let best = 0, hF = 0, sF = 0;
+  for (const q of fillet(m, p.an, 0, zn, g.xE, p.hf, B.rho, 60).slice(1)) {     // max h/s² ⇔ inscribed Lewis parabola
+    const h = rL - q.r * Math.cos(q.th), s = 2 * q.r * Math.sin(q.th);
+    if (h > 0 && h / (s * s) > best) { best = h / (s * s); hF = h; sF = s; }
+  }
+  const hc = (p.hf - B.rho - g.xE) * m, rhoF = B.rho * m + hc * hc / (rn + hc);
+  const H = 0.331 - 0.436 * p.an, L = 0.324 - 0.492 * p.an, M = 0.261 + 0.545 * p.an;
+  const Kf = H + (sF / rhoF) ** L * (sF / hF) ** M;
+  let Ch = 1, Kpsi = 1;
+  if (c.conv) {
+    const w = Math.atan(Math.tan(p.beta) * Math.sin(p.an)) / D2R;
+    Ch = 1 / (1 - Math.sqrt(w / 100 * (1 - w / 100)));
+    Kpsi = Math.cos(c.betaw) * cb;
+  }
+  const Y = Kpsi / ((Math.cos(phL) / Math.cos(phnr)) * (6 * (hF / m) / ((sF / m) ** 2 * Ch) - Math.tan(phL) / (sF / m)));
+  return { J: Y / (Kf * c.mN), Y, Kf, hF, sF };
 }
 
-function buildDXF(points, boreR, unitCode) {
-  let s = '';
-  s += '0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n' + unitCode + '\n0\nENDSEC\n';
-  s += '0\nSECTION\n2\nENTITIES\n';
-  s += '0\nPOLYLINE\n8\n0\n66\n1\n70\n1\n';
-  points.forEach(p => {
-    s += '0\nVERTEX\n8\n0\n10\n' + p.x.toFixed(5) + '\n20\n' + p.y.toFixed(5) + '\n30\n0.0\n';
-  });
-  s += '0\nSEQEND\n';
-  if (boreR > 0) {
-    s += '0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n' + boreR.toFixed(5) + '\n';
-  }
-  s += '0\nENDSEC\n0\nEOF\n';
-  return s;
-}
+/* Full evaluation of one design. aw omitted → matched centre distance. */
+function evalPair(p, B, x1, x2, aw, load, light) {
+  const awFit = fitCentre(p, B, x1 + x2);
+  if (aw == null) aw = awFit;
+  const cosw = B.a * Math.cos(B.at) / aw;
+  if (!(cosw < 1) || !isFinite(awFit)) return { bad: true, aw, awFit };
+  const awt = Math.acos(cosw), k = Math.min(0, (awFit - B.a) / p.m - (x1 + x2));  // tip shortening keeps the root clearance
+  const ra = (z, x) => B.mt * z / 2 + (p.ha + x + k) * p.m;
+  const g1 = gearBody(p, B, p.z1, x1, ra(p.z1, x1), light ? 24 : 48), g2 = gearBody(p, B, p.z2, x2, ra(p.z2, x2), light ? 24 : 48);
+  if (!(g1.ra > g1.rb) || !(g2.ra > g2.rb)) return { bad: true, aw, awFit };
+  const u = p.z2 / p.z1, rw1 = aw / (1 + u), rw2 = aw - rw1;
+  const T = aw * Math.sin(awt);                                                  // base tangent to base tangent
+  const t2tip = T - Math.sqrt(g2.ra ** 2 - g2.rb ** 2), t1tip = Math.sqrt(g1.ra ** 2 - g1.rb ** 2);
+  const f1 = Math.sqrt(Math.max(0, g1.rForm ** 2 - g1.rb ** 2)), f2 = Math.sqrt(Math.max(0, g2.rForm ** 2 - g2.rb ** 2));
+  const C1 = Math.max(t2tip, f1, 0), C5 = Math.min(t1tip, T - f2, T);            // start / end of contact, from pinion tangent point
+  const tol = 1e-3 * p.m;
+  const c = { x1, x2, k, aw, awFit, awt, g1, g2, rw1, rw2, T, C1, C5, C3: rw1 * Math.sin(awt), u };
+  c.foul1 = t2tip < f1 - tol; c.foul2 = T - t1tip < f2 - tol;                    // mate's tip reaches below the involute
+  c.Z = C5 - C1; c.C2 = C5 - B.pbt; c.C4 = C1 + B.pbt;
+  c.ea = c.Z / B.pbt; c.eb = p.b * Math.sin(p.beta) / (Math.PI * p.m); c.eg = c.ea + c.eb;
+  const v2 = q => T - q;
+  c.zeta1 = 1 - v2(C1) / (u * Math.max(1e-9, C1)); c.zeta2 = 1 - u * C5 / Math.max(1e-9, v2(C5));
+  c.slide = Math.max(Math.abs(c.zeta1), Math.abs(c.zeta2));
+  const swA = 2 * rw1 * (g1.s / (2 * g1.r) + inv(B.at) - inv(awt)), swB = 2 * rw2 * (g2.s / (2 * g2.r) + inv(B.at) - inv(awt));
+  c.jt = 2 * Math.PI * rw1 / p.z1 - swA - swB;                                   // circular backlash at operating pitch circle
+  c.jn = c.jt * Math.cos(awt) * Math.cos(B.betab);
+  c.c1 = aw - g2.ra - g1.rf; c.c2 = aw - g1.ra - g2.rf;                          // root clearance
+  c.under1 = x1 < B.xmin1 - 0.02; c.under2 = x2 < B.xmin2 - 0.02;
+  c.betaw = Math.atan(Math.tan(p.beta) * aw / B.a);
+  c.conv = c.eb > 1;
+  if (light || !load || !(c.ea > 0.2)) return c;
 
-function calcGeometry() {
-  const canvasCard = document.getElementById('gearCanvas');
-  const ids = ['res-rho','res-tipThick','res-twist'];
-  const rhoBadge = document.getElementById('res-rho-badge');
-  const tipBadge = document.getElementById('res-tip-badge');
-
-  if (!G.valid) {
-    ids.forEach(id => document.getElementById(id).textContent = '—');
-    rhoBadge.style.display = 'none';
-    const ctx = canvasCard.getContext('2d');
-    ctx.clearRect(0, 0, canvasCard.width, canvasCard.height);
-    G.geometry = null;
-    return;
-  }
-
-  const x1 = parseFloat(document.getElementById('inp-x1').value) || 0;
-  const rhoStar = parseFloat(document.getElementById('inp-rho').value) || 0.38;
-
-  const tooth = buildToothLocal(G.N, G.mn_mm, G.phin, G.psi, x1, rhoStar);
-  const outline = buildFullOutline(tooth, G.N);
-
-  const boreRaw = parseFloat(document.getElementById('inp-bore').value) || 0;
-  const boreUnit = document.getElementById('unit-bore').value;
-  const boreDia_mm = boreUnit === 'mm' ? boreRaw : boreRaw * MM_PER_IN;
-  const boreR_mm = boreDia_mm / 2;
-
-  drawGear(outline, tooth.ra, boreR_mm);
-
-  document.getElementById('res-rho').textContent = fmt(tooth.rhoFillet, 4);
-  rhoBadge.style.display = tooth.filletWasBumped ? '' : 'none';
-  if (tooth.filletWasBumped) {
-    rhoBadge.textContent = 'Increased to bridge root & base circles';
-    rhoBadge.className = 'method-badge warn';
-  }
-
-  const tipLandArc_mm = tooth.ra * 2 * tooth.tipHalfAngle;
-  const tipRatio = tipLandArc_mm / G.mn_mm;
-  document.getElementById('res-tipThick').textContent = fmt(tipRatio, 4);
-  if (tipRatio <= 0) { tipBadge.textContent = 'Invalid — flanks cross, reduce x\u2081 or increase N'; tipBadge.className = 'method-badge bad'; }
-  else if (tipRatio < 0.2) { tipBadge.textContent = 'Thin / near-pointed tip'; tipBadge.className = 'method-badge bad'; }
-  else if (tipRatio < 0.35) { tipBadge.textContent = 'Acceptable but thin'; tipBadge.className = 'method-badge warn'; }
-  else { tipBadge.textContent = 'Healthy tip land'; tipBadge.className = 'method-badge good'; }
-
-  if (G.psiDeg > 0) {
-    const lead_mm = Math.PI * G.d_mm / Math.tan(G.psi);
-    const twistDeg = 360 * G.F_mm / lead_mm;
-    document.getElementById('res-twist').textContent = fmt(twistDeg, 4);
-    document.getElementById('res-twist-unit').textContent = 'degrees, over face width F';
+  /* ── strength ── */
+  c.mN = 1; let r1, r2, Cpsi2 = 1;
+  const pN = Math.PI * p.m * Math.cos(p.an);
+  const Rm1 = 0.5 * (g1.ra + (aw - g2.ra)), pm1 = Math.sqrt(Math.max(1e-9, Rm1 ** 2 - g1.rb ** 2)), pm2 = T - pm1;
+  if (c.conv) {
+    const px = Math.PI * p.m / Math.sin(p.beta), nr = c.ea % 1, na = c.eb % 1;
+    const Lmin = (na <= 1 - nr ? c.ea * p.b - na * nr * px : c.ea * p.b - (1 - na) * (1 - nr) * px) / Math.cos(B.betab);
+    c.Lmin = Lmin; c.mN = p.b / Lmin; r1 = pm1; r2 = pm2;
   } else {
-    document.getElementById('res-twist').textContent = 'N/A — spur';
-    document.getElementById('res-twist-unit').textContent = 'straight extrude';
+    r1 = Math.max(1e-6, c.C2, C1); r2 = T - r1;                                  // lowest point of single-tooth contact
+    if (p.beta > 1e-9) Cpsi2 = 1 - c.eb * (1 - (pm1 * pm2 * c.Z) / (r1 * r2 * pN));
   }
+  c.I = Math.cos(awt) * Cpsi2 / ((1 / r1 + 1 / r2) * 2 * rw1 * c.mN);
+  const j1 = jFactor(p, B, g1, g2, aw, c), j2 = jFactor(p, B, g2, g1, aw, c);
+  c.J1 = j1.J; c.J2 = j2.J; c.Kf1 = j1.Kf; c.Kf2 = j2.Kf;
+  c.vt = 2 * Math.PI * rw1 * load.rpm / 60000;                                   // m/s
+  const Bq = 0.25 * (12 - load.Qv) ** (2 / 3), Aq = 50 + 56 * (1 - Bq), fpm = c.vt * 196.850394;
+  c.Kv = ((Aq + Math.sqrt(fpm)) / Aq) ** Bq;
+  c.vmax = (Aq + load.Qv - 3) ** 2 / 196.850394;
+  c.Wt = load.T / rw1; c.Wr = c.Wt * Math.tan(awt); c.Wa = c.Wt * Math.tan(c.betaw);
+  const K = load.Ko * c.Kv * load.Km;
+  c.Cp = Math.sqrt(1 / (Math.PI * ((1 - load.nu1 ** 2) / load.E1 + (1 - load.nu2 ** 2) / load.E2)));
+  c.sF1 = c.Wt * K / (p.b * B.mt * c.J1); c.sF2 = c.Wt * K / (p.b * B.mt * c.J2);
+  c.sH = c.Cp * Math.sqrt(c.Wt * K / (2 * rw1 * p.b * c.I));
+  c.SF1 = load.sat1 / c.sF1; c.SF2 = load.sat2 / c.sF2; c.SH1 = load.sac1 / c.sH; c.SH2 = load.sac2 / c.sH;
+  const lim = [c.SF1, c.SF2, c.SH1 ** 2, c.SH2 ** 2];
+  c.cap = Math.min(...lim); c.limit = lim.indexOf(c.cap); c.Tcap = c.cap * load.T;
+  return c;
+}
 
-  // stash for DXF download
-  const dxfUnit = document.getElementById('inp-dxfUnit').value;
-  const scaleToUnit = dxfUnit === 'mm' ? 1 : 1 / MM_PER_IN;
-  G.geometry = {
-    outline: outline.map(p => ({ x: p.x * scaleToUnit, y: p.y * scaleToUnit })),
-    boreR: boreR_mm * scaleToUnit,
-    insUnits: dxfUnit === 'mm' ? 4 : 1
+const TIP_MIN = 0.3, X_MAX = 1.0;
+
+/* Best split of a given total modification between the two gears */
+function splitSum(p, B, sum, goal, load) {
+  let lo = Math.max(B.xmin1, sum - X_MAX), hi = Math.min(X_MAX, sum - B.xmin2), ok = true;
+  if (lo > hi) { ok = false; const e = (sum - B.xmin1 - B.xmin2) / 2; lo = hi = B.xmin1 + e; }
+  const ev = x => evalPair(p, B, x, sum - x, null, load, goal !== 'bending');
+  const f = c => goal === 'bending' ? c.SF1 - c.SF2 : Math.abs(c.zeta2) - Math.abs(c.zeta1);   // both rise with x1
+  let x = lo;
+  if (hi > lo) {
+    const L = ev(lo), H = ev(hi);
+    if (L.bad || H.bad) return { x1: (lo + hi) / 2, x2: sum - (lo + hi) / 2, ok: false };
+    if (f(L) >= 0) x = lo; else if (f(H) <= 0) x = hi; else {
+      let a = lo, b = hi;
+      for (let i = 0; i < 22; i++) { x = (a + b) / 2; f(ev(x)) < 0 ? a = x : b = x; }
+    }
+    // keep both tips thick enough
+    const thin = q => { const c = ev(q); return [c.g1.tip < TIP_MIN * p.m, c.g2.tip < TIP_MIN * p.m]; };
+    const t = thin(x);
+    if (t[0] && t[1]) ok = false;
+    else if (t[0]) { let a = lo, b = x; if (thin(lo)[0]) { ok = false; x = lo; } else { for (let i = 0; i < 18; i++) { const q = (a + b) / 2; thin(q)[0] ? b = q : a = q; } x = a; } }
+    else if (t[1]) { let a = x, b = hi; if (thin(hi)[1]) { ok = false; x = hi; } else { for (let i = 0; i < 18; i++) { const q = (a + b) / 2; thin(q)[1] ? a = q : b = q; } x = b; } }
+  }
+  return { x1: x, x2: sum - x, ok };
+}
+
+/* Sweep total modification, then take the smallest centre distance within 2 % of the best capacity */
+function recommend(p, B, goal, load, eaMin) {
+  const pts = [];
+  if (p.b * Math.sin(p.beta) / (Math.PI * p.m) > 1) eaMin = Math.min(eaMin, 1.2);   // face overlap keeps a helical pair in contact
+  for (let i = -20; i <= 70; i++) {
+    const sum = i * 0.02, s = splitSum(p, B, sum, goal, load), c = evalPair(p, B, s.x1, s.x2, null, load);
+    if (c.bad || !isFinite(c.cap)) continue;
+    const why = !s.ok ? (sum < B.xmin1 + B.xmin2 ? 'undercut' : 'thin tips') : (c.foul1 || c.foul2) ? 'fillet contact' : c.ea < eaMin ? 'low contact ratio' : '';
+    pts.push({ sum, c, why });
+  }
+  const pool = pts.filter(q => q.sum >= -1e-9);
+  let good = pool.filter(q => !q.why), relaxed = false;
+  if (!good.length) {                                                            // nothing meets every limit: take the smallest total shortfall
+    relaxed = true;
+    const up = v => Math.max(0, v), miss = q => up(B.xmin1 - q.c.x1) + up(B.xmin2 - q.c.x2) + up(TIP_MIN - q.c.g1.tip / p.m) + up(TIP_MIN - q.c.g2.tip / p.m) + up(eaMin - q.c.ea) + (q.c.foul1 || q.c.foul2 ? 0.3 : 0);
+    good = pool.slice().sort((q, w) => miss(q) - miss(w)).slice(0, 1);
+  }
+  const best = Math.max(...good.map(q => q.c.cap));
+  const pick = good.find(q => q.c.cap >= 0.98 * best);
+  return { pts, pick, relaxed };
+}
+
+/* Span (base tangent) measurement over k teeth */
+function spanMeasure(p, B, g) {
+  const cv = g.z / (g.z + 2 * g.x * Math.cos(p.beta)) * Math.cos(B.at), av = Math.acos(Math.min(1, cv));
+  const k = Math.max(2, Math.round(g.z / Math.PI * (Math.tan(av) / Math.cos(B.betab) ** 2 - 2 * g.x / g.z * Math.tan(p.an) - inv(B.at)) + 0.5));
+  const W = p.m * Math.cos(p.an) * ((k - 0.5) * Math.PI + g.z * inv(B.at)) + 2 * g.xE * p.m * Math.sin(p.an);
+  return { k, W, ok: p.beta < 1e-9 || p.b > W * Math.sin(B.betab) + 0.5 * p.m };
+}
+
+/* Whole gear outline as [radius, angle] pairs; tooth 0 is centred on angle 0 */
+function outline(g, nInv, nTro) {
+  const skip = Math.max(1, Math.round((g.tro.length - 2) / nTro));
+  const full = halfProfile(g, nInv), nT = full.length - nInv - 1;
+  const half = full.filter((q, i) => i < 2 || i >= nT - 1 || (i - 1) % skip === 0);
+  const root = []; for (let i = 1; i < 4; i++) root.push([half[0][0], half[0][1] + (half[1][1] - half[0][1]) * i / 4]);
+  const side = [half[0], ...root, ...half.slice(1)], tipTh = side[side.length - 1][1], out = [];
+  for (let i = 0; i < g.z; i++) {
+    const c = 2 * Math.PI * i / g.z;
+    for (const [r, t] of side) out.push([r, c - t]);
+    for (let j = 1; j < 4; j++) out.push([g.ra, c - tipTh + tipTh * j / 2]);
+    for (let j = side.length - 1; j > 0; j--) out.push([side[j][0], c + side[j][1]]);
+  }
+  return out;
+}
+
+
+
+/* ══════════════ Page ══════════════ */
+const $ = id => document.getElementById(id), IN = 25.4, PSI = 0.006894757;
+const MAT = {
+  s200: ['Steel, 200 HB', 28260, 93500, 206000, .3], s300: ['Steel, 300 HB', 35990, 125700, 206000, .3],
+  carb: ['Steel, carburized', 55000, 180000, 206000, .3], duct: ['Ductile iron 80-55-06', 22000, 77000, 165000, .3],
+  gray: ['Gray iron class 40', 13000, 75000, 131000, .26], own: ['My own values']
+};
+for (const id of ['mat1', 'mat2']) $(id).innerHTML = Object.entries(MAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+$('mat1').value = 's300'; $('mat2').value = 's200';
+$('custom').innerHTML = [1, 2].map(i => [['sat', 'bending limit, MPa', 200], ['sac', 'contact limit, MPa', 700], ['E', 'modulus, GPa', 206]].map(q => `<div class="f own${i}"><label for="${q[0] + i}">${i > 1 ? 'Gear' : 'Pinion'} ${q[1]}</label><input type="text" inputmode="decimal" id="${q[0] + i}" value="${q[2]}"></div>`).join('')).join('');
+
+const st = { mode: 'rec', src: 'x', x1: 0, x2: 0, aw: null, link: true, zoom: 'near', tau: 0.3, y: 0, play: false };
+let P, B, LD, U, cur, std, shf, rec, view = {}, recKey = '', valid = false;
+const num = id => { const s = $(id).value.replace(/,/g, '').replace('−', '-').trim(); return s === '' ? NaN : Number(s); };
+const len = v => U === 'in' ? v / IN : v, dpl = () => U === 'in' ? 4 : 3;
+const L1 = v => len(v).toFixed(dpl()) + ' ' + U, L2 = v => U === 'in' ? v.toFixed(3) + ' mm' : (v / IN).toFixed(4) + ' in';
+const both = v => `${len(v).toFixed(dpl())} ${U}<small>${L2(v)}</small>`;
+const sg = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? '' : v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+const mn = (v, d) => (v < -0.5 * 10 ** -d ? '−' : '') + Math.abs(v).toFixed(d);
+const sig = (v, n = 3) => !isFinite(v) ? '—' : v >= 1000 ? Math.round(v).toLocaleString('en-US') : String(parseFloat(v.toPrecision(n)));
+const tq = Nmm => U === 'in' ? `${sig(Nmm / 112.98483)} lbf·in` : `${sig(Nmm / 1000)} N·m`;
+const tq2 = Nmm => U === 'in' ? `${sig(Nmm / 1000)} N·m` : `${sig(Nmm / 112.98483)} lbf·in`;
+const frc = N => U === 'in' ? `${sig(N / 4.448222)} lbf` : `${sig(N)} N`, frc2 = N => U === 'in' ? `${sig(N)} N` : `${sig(N / 4.448222)} lbf`;
+const str = M => U === 'in' ? `${sig(M / PSI)} psi` : `${sig(M)} MPa`, str2 = M => U === 'in' ? `${sig(M)} MPa` : `${sig(M / PSI)} psi`;
+const pct = (v, r) => { const d = Math.round((v / r - 1) * 100); return d === 0 ? 'no change' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'; };
+const CR = c => P.beta > 0 ? c.eg : c.ea;                                      // helical: profile + helix overlap
+const slide = v => Math.abs(v) > 20 ? 'over 20' : Math.abs(v).toFixed(2);
+
+function readInputs() {
+  const err = [], s = num('size'), su = $('size-u').value;
+  const m = su === 'mod' ? s : su === 'dp' ? IN / s : su === 'cpi' ? s * IN / Math.PI : s / Math.PI;
+  U = su === 'mod' || su === 'cpm' ? 'mm' : 'in';
+  const z1 = num('z1'), z2 = num('z2'), hx = $('helix').value.trim() === '' ? 0 : num('helix'), b = num('b') * ($('b-u').value === 'in' ? IN : 1);
+  if (!(s > 0)) err.push('Enter a tooth size above zero.');
+  for (const [z, n] of [[z1, 'Pinion'], [z2, 'Gear']]) if (!Number.isInteger(z) || z < 6 || z > 400) err.push(`${n} teeth must be a whole number from 6 to 400.`);
+  if (!(hx >= 0 && hx <= 45)) err.push('Helix angle must be from 0 to 45°.');
+  if (!(b > 0)) err.push('Enter a face width above zero.');
+  const ha = num('ha'), hf = num('hf'), rho = num('rho'), jIn = num('j'), auto = isNaN(jIn);
+  if (!(ha > 0.4 && ha <= 1.5)) err.push('Addendum should be between 0.4 and 1.5 modules.');
+  if (!(hf > ha && hf <= 1.8)) err.push('Dedendum should be larger than the addendum and no more than 1.8 modules.');
+  if (!(rho >= 0)) err.push('Cutter tip radius cannot be negative.');
+  const j = auto ? 0.04 * m : jIn * ($('j-u').value === 'in' ? IN : 1);
+  if (!(j >= 0 && j < 0.6 * m)) err.push('Backlash is out of range for this tooth size.');
+  const rpm = num('rpm'), Tv = num('T'), tu = $('T-u').value, ea = num('eamin'), Ko = num('Ko'), Km = num('Km');
+  if (!(rpm > 0)) err.push('Enter a pinion speed above zero.');
+  if (!(Tv > 0)) err.push('Enter a pinion torque or power above zero.');
+  if (!(ea >= 1 && ea <= 2)) err.push('Lowest contact ratio should be between 1 and 2.');
+  if (!(Ko > 0 && Km > 0)) err.push('Rating factors must be above zero.');
+  const Nm = tu === 'N·m' ? Tv : tu === 'lbf·in' ? Tv * 0.11298483 : tu === 'lbf·ft' ? Tv * 1.3558179 : (tu === 'kW' ? Tv * 1000 : Tv * 745.69987) / (rpm * Math.PI / 30);
+  const M = i => { const k = $('mat' + i).value; return k === 'own' ? { sat: num('sat' + i), sac: num('sac' + i), E: num('E' + i) * 1000, nu: .3 } : { sat: MAT[k][1] * PSI, sac: MAT[k][2] * PSI, E: MAT[k][3], nu: MAT[k][4] }; };
+  const m1 = M(1), m2 = M(2);
+  if (![m1.sat, m1.sac, m1.E, m2.sat, m2.sac, m2.E].every(v => v > 0)) err.push('Enter material values above zero.');
+  for (const i of [1, 2]) document.querySelectorAll('.own' + i).forEach(e => e.style.display = $('mat' + i).value === 'own' ? '' : 'none');
+  $('hand-row').style.display = hx > 0 ? '' : 'none';
+  if (err.length) return err;
+  P = { m, an: $('pa').value * D2R, beta: hx * D2R, z1, z2, ha, hf, rho, j, b };
+  LD = { T: Nm * 1000, rpm, Ko, Km, Qv: +$('Qv').value, E1: m1.E, E2: m2.E, nu1: m1.nu, nu2: m2.nu, sat1: m1.sat, sat2: m2.sat, sac1: m1.sac, sac2: m2.sac };
+  $('j').placeholder = (j / ($('j-u').value === 'in' ? IN : 1)).toFixed($('j-u').value === 'in' ? 4 : 3);
+  B = basics(P); P.ea = ea; P.goal = $('goal').value;
+  return null;
+}
+
+function design() {
+  const key = JSON.stringify([P, LD]);
+  if (key !== recKey) {
+    recKey = key;
+    std = evalPair(P, B, 0, 0, null, LD);
+    const s = splitSum(P, B, 0, P.goal, LD); shf = evalPair(P, B, s.x1, s.x2, null, LD); shf.ok = s.ok;
+    rec = recommend(P, B, P.goal, LD, P.ea);
+  }
+  if (st.mode === 'own') {
+    if (!st.link) cur = evalPair(P, B, st.x1, st.x2, st.aw, LD);
+    else if (st.src === 'centre') {
+      const S = fitSum(P, B, st.aw);
+      if (S > -1.2 && S < 2) { const q = splitSum(P, B, S, P.goal, LD); st.x1 = q.x1; st.x2 = q.x2; cur = evalPair(P, B, q.x1, q.x2, null, LD); }
+      else cur = { bad: true };
+    } else cur = evalPair(P, B, st.x1, st.x2, null, LD);
+    if (cur.bad || Math.abs(cur.aw - B.a) > 2.5 * P.m || !(cur.ea > 0.2)) { st.mode = 'rec'; st.link = true; st.reset = true; }
+  }
+  if (st.mode !== 'own') { cur = st.mode === 'std' ? std : st.mode === 'shift' ? shf : rec.pick ? rec.pick.c : std; st.src = 'x'; st.link = true; }
+  st.x1 = cur.x1; st.x2 = cur.x2; st.aw = cur.aw;
+}
+
+/* ── words ── */
+function advice() {
+  if (!rec.pick) { $('advice').textContent = 'No workable suggestion for these inputs. Try more teeth or a larger pressure angle.'; return; }
+  const r = rec.pick.c, da = r.aw - B.a, bits = [], same = Math.abs(r.x1) < .01 && Math.abs(r.x2) < .01;
+  if (std.under1 || std.under2) bits.push(`Standard teeth would be undercut on the ${std.under1 && std.under2 ? 'pinion and gear' : std.under1 ? 'pinion' : 'gear'}.`);
+  if (same) bits.push('<b>Standard proportions are already close to the best this pair can do.</b>');
+  else {
+    const d = (x, n) => Math.abs(x) < .005 ? `leave the ${n} as standard` : `move the ${n}'s teeth ${x > 0 ? 'outward' : 'inward'} by ${L1(Math.abs(x) * P.m)} (x = ${sg(x, 3)})`;
+    bits.push(`<b>Suggested: ${d(r.x1, 'pinion')}, ${d(r.x2, 'gear')}, and ${Math.abs(da) < 1e-4 * P.m ? `keep the standard center distance of ${L1(B.a)}` : `${da > 0 ? 'open' : 'close'} the centers by ${L1(Math.abs(da))} to ${L1(r.aw)}`}.</b>`);
+    bits.push(`Against standard gears, torque capacity goes from ${tq(std.Tcap)} to ${tq(r.Tcap)} (${pct(r.Tcap, std.Tcap)}), and contact ratio goes from ${CR(std).toFixed(2)} to ${CR(r).toFixed(2)}.`);
+  }
+  if (rec.relaxed) bits.push(r.ea < 1 && r.eg < 1.2 ? 'No option works well for this pair, because the teeth lose contact between one pair and the next. Use more teeth.' : 'No option meets every limit for this pair, so this is the closest.');
+  $('advice').innerHTML = bits.join(' ');
+}
+
+function warnings() {
+  const w = [], bad = t => w.push([1, t]), note = t => w.push([0, t]), c = cur;
+  if (st.reset) { note('Your center distance or modification no longer suits these gears, so the page went back to the suggested design.'); st.reset = false; }
+  if (P.z1 > P.z2) note('The pinion has more teeth than the gear. The results still hold, but torque and speed apply to the first gear.');
+  if (c.jt < -1e-6 * P.m) bad(`The teeth overlap by ${L1(-c.jt)} at this center distance and will bind. Open the centers to at least ${L1(c.awFit)}, or fit the teeth to this distance.`);
+  if (c.ea < 1) bad(`${P.beta > 0 ? 'Profile contact ratio' : 'Contact ratio'} is ${c.ea.toFixed(2)}. Below 1, each tooth lets go before the next one takes over${c.eg >= 1 ? ', and this pair relies on its helix overlap alone' : ''}.`);
+  else if (c.ea < 1.2 && !c.conv) note(`${P.beta > 0 ? 'Profile contact ratio' : 'Contact ratio'} is ${c.ea.toFixed(2)}. Most designs stay above 1.2.`);
+  if (c.under1) note(`The pinion is undercut. It needs x₁ of at least ${mn(B.xmin1, 3)} to avoid this.`);
+  if (c.under2) note(`The gear is undercut. It needs x₂ of at least ${mn(B.xmin2, 3)} to avoid this.`);
+  if (c.foul1) bad("The gear's tips reach past the end of the pinion's involute and will rub its fillet.");
+  if (c.foul2) bad("The pinion's tips reach past the end of the gear's involute and will rub its fillet.");
+  for (const [g, n] of [[c.g1, 'pinion'], [c.g2, 'gear']]) if (g.tip < .02 * P.m) bad(`The ${n}'s teeth come to a point before reaching full height.`); else if (g.tip < .295 * P.m) note(`The ${n}'s tooth tips are thin at ${L1(g.tip)}. Hardened gears can chip there.`);
+  const rc = Math.min(c.c1, c.c2); if (rc < 0) bad(`The tooth tips run into the roots by ${L1(-rc)}.`); else if (rc < .1 * P.m) bad(`Root clearance is only ${L1(rc)}.`);
+  if (B.rhoClamped) note(`That cutter tip radius does not fit, so the largest that does (${B.rho.toFixed(3)} modules) is used.`);
+  if (c.vt > c.vmax) note(`Pitch-line speed of ${sig(c.vt)} m/s is above the ${sig(c.vmax)} m/s limit for quality Q${LD.Qv}. Choose a higher quality.`);
+  if (P.beta > 0 && !c.conv) note(`The face overlap is ${c.eb.toFixed(2)}. Make the face at least ${L1(Math.PI * P.m / Math.sin(P.beta))} wide to get the full strength benefit of the helix.`);
+  $('warnings').innerHTML = w.map(([b, t]) => `<div class="warn${b ? ' bad' : ''}">${t}</div>`).join('');
+}
+
+/* ── mesh drawing: origin at the pitch point, pinion above, contact travels left to right ── */
+const pathOf = (g, s) => { const o = outline(g, 16, 14); let d = ''; for (let i = 0; i < o.length; i++) { const [r, a] = o[i]; d += (i ? 'L' : 'M') + (r * Math.sin(a)).toFixed(4) + ' ' + (s * r * Math.cos(a)).toFixed(4); } return d + 'Z'; };
+function drawMesh() {
+  const sv = $('mesh-svg'), c = cur, W = sv.clientWidth || 600, H = sv.clientHeight || W / 1.42;
+  const far = st.zoom === 'far', mt = B.mt;
+  let vh = far ? (c.g1.ra + c.g2.ra + c.aw) * 1.06 : Math.max(5.4 * mt, c.Z * 1.5 * H / W), vw = vh * W / H;
+  if (far) { const w = 2.1 * Math.max(c.g1.ra, c.g2.ra); if (vw < w) { vw = w; vh = w * H / W; } }
+  const cy = far ? (c.rw2 + c.g2.ra - c.rw1 - c.g1.ra) / 2 : 0, px = vw / W, f = 13 * px;
+  sv.setAttribute('viewBox', `${-vw / 2} ${cy - vh / 2} ${vw} ${vh}`);
+  const ln = (q, e, aw, C3) => [(q - C3) * Math.cos(aw), (q - C3) * Math.sin(aw)];
+  const at = q => ln(q, 0, c.awt, c.C3), seg = (a, b, col, w, ex = '') => { const p = at(a), r = at(b); return `<line x1="${p[0]}" y1="${p[1]}" x2="${r[0]}" y2="${r[1]}" stroke="${col}" stroke-width="${w * px}" ${ex}/>`; };
+  const circ = (y, r, col, dash) => `<circle cx="0" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="${px}" stroke-dasharray="${dash.map(v => v * px).join(' ')}"/>`;
+  const txt = (x, y, t, an = 'start') => `<text x="${x}" y="${y}" font-size="${f}" text-anchor="${an}" fill="var(--ink)" stroke="var(--parchment)" stroke-width="${3.5 * px}" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+  const s0 = std, sp = q => ln(q, 0, s0.awt, s0.C3), g0 = sp(s0.C1), g1 = sp(s0.C5), A = at(c.C1), E = at(c.C5), ext = 0.9 * mt;
+  const single = P.beta < 1e-9 && c.C2 < c.C4;
+  let h = `<g id="G1" transform="translate(0 ${-c.rw1})"><g id="R1"><path d="${pathOf(c.g1, 1)}" fill="#ead9a8" stroke="var(--gold)" stroke-width="${1.4 * px}" stroke-linejoin="round"/></g></g>
+  <g transform="translate(0 ${c.rw2})"><g id="R2"><path d="${pathOf(c.g2, -1)}" fill="var(--parchment-deeper)" stroke="var(--ink-mid)" stroke-width="${1.4 * px}" stroke-linejoin="round"/></g></g>`;
+  h += circ(-c.rw1, c.rw1, 'var(--gold)', [7, 3, 1.5, 3]) + circ(c.rw2, c.rw2, 'var(--ink-mid)', [7, 3, 1.5, 3]) + circ(-c.rw1, c.g1.rb, 'var(--gold)', [2, 3]) + circ(c.rw2, c.g2.rb, 'var(--ink-mid)', [2, 3]);
+  if (far) h += [[-c.rw1, 'Pinion', P.z1], [c.rw2, 'Gear', P.z2]].map(([y, n, z]) => `<circle cx="0" cy="${y}" r="${3 * px}" fill="var(--ink)"/>` + txt(0, y - 9 * px, `${n}, ${z} teeth`, 'middle')).join('') + `<line x1="0" y1="${-c.rw1}" x2="0" y2="${c.rw2}" stroke="var(--ink-mid)" stroke-width="${px}" stroke-dasharray="${4 * px} ${3 * px}"/>`;
+  if (Math.abs(c.awt - s0.awt) > 1e-4 || Math.abs(c.C1 - c.C3 - s0.C1 + s0.C3) > 1e-3) h += `<line x1="${g0[0]}" y1="${g0[1]}" x2="${g1[0]}" y2="${g1[1]}" stroke="var(--ink-mid)" stroke-width="${2 * px}" stroke-dasharray="${6 * px} ${4 * px}"/>` + [g0, g1].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${3.4 * px}" fill="var(--parchment)" stroke="var(--ink-mid)" stroke-width="${1.6 * px}"/>`).join('');
+  h += seg(c.C1 - ext, c.C5 + ext, 'var(--c2)', 1, `stroke-dasharray="${3 * px} ${3 * px}"`) + seg(c.C1, c.C5, 'var(--c2)', 5);
+  if (single) h += seg(Math.max(c.C1, c.C2), Math.min(c.C5, c.C4), 'var(--c1)', 5);
+  h += `<path d="M0 ${-7 * px}V${7 * px}M${-7 * px} 0H${7 * px}" stroke="var(--ink)" stroke-width="${1.6 * px}"/>`;
+  if (!far) h += txt(A[0] - 6 * px, A[1] + 22 * px, W < 480 ? 'Start' : 'Contact starts', 'end') + txt(E[0] + 8 * px, E[1] + 20 * px, W < 480 ? 'End' : 'Contact ends') + txt(9 * px, -9 * px, 'Pitch point') + txt(-vw / 2 + 12 * px, -vh / 2 + 22 * px, `Pinion, ${P.z1} teeth, drives`) + txt(-vw / 2 + 12 * px, vh / 2 - 12 * px, `Gear, ${P.z2} teeth`) + txt(vw / 2 - 12 * px, -vh / 2 + 22 * px, `${(c.awt / D2R).toFixed(2)}° working angle`, 'end');
+  sv.innerHTML = h + '<g id="dots"></g>';
+  view = { at, px }; roll();
+}
+function meshAngles(c, s) {                                                     // rotations (degrees) that put a tooth pair in contact at s
+  const x = (s - c.C3) * Math.cos(c.awt), y = (s - c.C3) * Math.sin(c.awt), h = (g, q) => g.half(Math.max(g.rb, q));
+  return [-(Math.atan2(x, y + c.rw1) - h(c.g1, Math.hypot(x, y + c.rw1))) / D2R, (Math.atan2(x, c.rw2 - y) + h(c.g2, Math.hypot(x, y - c.rw2))) / D2R];
+}
+const sliceStart = () => { const f = st.tau + (P.beta > 0 ? st.y * P.b * Math.tan(B.betab) / B.pbt : 0); return cur.C1 + (f - Math.floor(f)) * B.pbt; };
+function roll() {
+  const c = cur, s = sliceStart(), [a1, a2] = meshAngles(c, s);
+  $('R1').setAttribute('transform', `rotate(${a1})`); $('R2').setAttribute('transform', `rotate(${a2})`);
+  let d = ''; for (let q = s; q <= c.C5 + 1e-9; q += B.pbt) { const w = view.at(q); d += `<circle cx="${w[0]}" cy="${w[1]}" r="${5.5 * view.px}" fill="var(--ink)" stroke="var(--parchment)" stroke-width="${2 * view.px}"/>`; }
+  $('dots').innerHTML = d; drawFace();
+}
+
+function drawStrip() {
+  const hel = P.beta > 0, ov = hel ? P.b * Math.tan(B.betab) : 0, R = [['Standard', std], ['This design', cur]], lo = Math.min(...R.map(r => r[1].C1 - r[1].C3)), hi = Math.max(...R.map(r => r[1].C5 - r[1].C3)) + ov;
+  const W = Math.max(270, $('strip').clientWidth || 440), k = (W - 8) / (hi - lo), X = v => 4 + (v - lo) * k;
+  const box = (a, b, col) => b - a > .5 ? `<rect x="${a}" y="Y" width="${b - a}" height="15" fill="var(${col})"/>` : '';
+  let h = `<svg viewBox="0 0 ${W} 108" style="width:100%;display:block" role="img" aria-label="Length of the line of contact, standard against this design">`;
+  R.forEach(([n, c], i) => {
+    const y = 18 + i * 42, a = X(c.C1 - c.C3), e = X(c.C5 - c.C3), s = X(Math.max(c.C1, c.C2) - c.C3), d = X(Math.min(c.C5, c.C4) - c.C3);
+    h += `<text x="4" y="${y - 5}" font-size="12.5" fill="var(--ink)">${n}: ${hel ? `contact ratio ${c.eg.toFixed(2)} = ${c.ea.toFixed(2)} + ${c.eb.toFixed(2)}` : `${L1(c.Z)} long, contact ratio ${c.ea.toFixed(2)}`}</text>`;
+    h += (hel ? box(a, e, '--c2') + box(e + 1.5, e + ov * k, '--c3') : c.C2 < c.C4 ? box(a, s - 1, '--c2') + box(s, d, '--c1') + box(d + 1, e, '--c2') : box(a, e, '--c2')).replaceAll('"Y"', `"${y}"`);
+    h += `<path d="M${X(0)} ${y - 2}v19" stroke="var(--ink)" stroke-width="2"/>`;
+  });
+  $('strip').innerHTML = h + `<text x="${Math.min(X(0), W - 60)}" y="90" font-size="12" text-anchor="middle" fill="var(--ink-mid)">pitch point</text><text x="4" y="104" font-size="12" fill="var(--ink-mid)">← approaching</text><text x="${W - 4}" y="104" font-size="12" text-anchor="end" fill="var(--ink-mid)">receding →</text></svg>`;
+  $('strip-cap').textContent = hel ? 'How long each tooth stays in contact' : 'Line of contact, measured from the pitch point';
+  const key = (c, t) => `<span><i style="border-color:var(${c})"></i>${t}</span>`, ghost = '<span><i class="dash"></i>Standard gears</span><span><i class="dot"></i>Touching now</span>';
+  $('strip-legend').innerHTML = hel ? key('--c2', 'From the tooth profile') + key('--c3', 'Added by the helix') : '';
+  $('mesh-legend').innerHTML = (hel ? key('--c2', 'Line of contact in this slice') : key('--c2', 'Line of contact, two pairs sharing') + key('--c1', 'One pair carrying the load')) + ghost;
+  $('slice').style.display = hel ? '' : 'none';
+}
+
+function lineLengths(tau) {
+  const c = cur, tb = Math.tan(B.betab), out = [];
+  for (let k = -Math.ceil(P.b * tb / B.pbt) - 1; k < 4; k++) {                  // s(y) = s0 + y·tanβb, clipped to the contact zone
+    const s0 = c.C1 + (tau + k) * B.pbt; let ya = 0, yb = P.b;
+    if (tb > 1e-9) { ya = Math.max(0, (c.C1 - s0) / tb); yb = Math.min(P.b, (c.C5 - s0) / tb); } else if (s0 < c.C1 - 1e-9 || s0 > c.C5 + 1e-9) continue;
+    if (yb > ya) out.push([ya, s0 + ya * tb, yb, s0 + yb * tb, (yb - ya) / Math.cos(B.betab)]);
+  }
+  return out;
+}
+let faceRange = '';
+function drawFace() {
+  const c = cur, hel = P.beta > 0, W = Math.max(270, $('face').clientWidth || 440), hh = 82, w = W - 16, x0 = 8, y0 = 3, X = y => x0 + y / P.b * w, Y = s => y0 + hh - (s - c.C1) / c.Z * hh;
+  const ls = lineLengths(st.tau); let s = `<svg viewBox="0 0 ${W} 104" style="width:100%;display:block" role="img" aria-label="Contact lines across the face"><rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--parchment)" stroke="var(--border-strong)"/>`;
+  if (!hel && c.C2 < c.C4) { const a = Y(c.C4), b = Y(c.C2); s += `<rect x="${x0}" y="${a}" width="${w}" height="${b - a}" fill="var(--c1)" opacity=".16"/>`; }
+  s += ls.map(l => `<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(l[2])}" y2="${Y(l[3])}" stroke="${hel ? 'var(--c2)' : 'var(--ink)'}" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+  if (hel) { const xs = X(st.y * P.b); s += `<line x1="${xs}" x2="${xs}" y1="${y0}" y2="${y0 + hh}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/>`; for (let q = sliceStart(); q <= c.C5 + 1e-9; q += B.pbt) s += `<circle cx="${xs}" cy="${Y(q)}" r="4.5" fill="var(--ink)" stroke="var(--parchment)" stroke-width="1.5"/>`; }
+  s += `<text x="${x0}" y="100" font-size="12" fill="var(--ink-mid)">${hel ? 'front end' : ''}</text><text x="${W / 2}" y="100" font-size="12" text-anchor="middle" fill="var(--ink-mid)">face width ${L1(P.b)}</text><text x="${W - x0}" y="100" font-size="12" text-anchor="end" fill="var(--ink-mid)">${hel ? 'back end' : ''}</text></svg>`;
+  $('face').innerHTML = s;
+  $('face-note').textContent = `${ls.length} ${ls.length === 1 ? 'tooth pair' : 'tooth pairs'} touching now along ${L1(ls.reduce((a, l) => a + l[4], 0))}. ${faceRange}${hel ? ' Drag to move the slice shown in the tooth view.' : ''}`;
+}
+
+/* ── effect of centre distance ── */
+function drawSweep() {
+  const pts = rec.pts, box = $('sweep'); if (!pts.length || !rec.pick) { box.innerHTML = ''; return; }
+  const W = Math.max(320, box.clientWidth || 900), small = W < 620, H = 204, ml = 46, mr = small ? 24 : 128, mt = 32, mb = 38;
+  const S = [['Torque capacity', '--c1', c => c.Tcap / std.Tcap * 100, c => tq(c.Tcap)], ['Contact ratio', '--c2', c => CR(c) / CR(std) * 100, c => CR(c).toFixed(2)], ['Separating load', '--c3', c => c.Wr / std.Wr * 100, c => frc(c.Wr)]];
+  const xs = pts.map(q => q.c.aw), xa = xs[0], xb = xs[xs.length - 1], all = pts.flatMap(q => S.map(s => s[2](q.c)));
+  const step = [5, 10, 20, 25, 50, 100, 200, 500].find(s => (Math.max(...all, 105) - Math.min(...all, 95)) / s <= 5) || 1000;
+  const y0 = Math.floor(Math.min(...all, 95) / step) * step, y1 = Math.ceil(Math.max(...all, 105) / step) * step;
+  const X = v => ml + (v - xa) / (xb - xa) * (W - ml - mr), Y = v => mt + (y1 - v) / (y1 - y0) * (H - mt - mb);
+  let h = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;cursor:crosshair" role="img" aria-label="Torque capacity, contact ratio and separating load against center distance">`;
+  // shaded ranges that break a limit
+  let i = 0; const names = { undercut: 'undercut', 'thin tips': 'thin tips', 'fillet contact': 'fillet contact', 'low contact ratio': 'low contact ratio' };
+  while (i < pts.length) { let k = i; while (k + 1 < pts.length && pts[k + 1].why === pts[i].why) k++;
+    if (pts[i].why) { const a = i ? (X(xs[i - 1]) + X(xs[i])) / 2 : X(xa), b = k < pts.length - 1 ? (X(xs[k]) + X(xs[k + 1])) / 2 : X(xb); h += `<rect x="${a}" y="${mt}" width="${b - a}" height="${H - mt - mb}" fill="var(--ink)" opacity=".07"/>`; if (b - a > names[pts[i].why].length * 6.2 + 6) h += `<text x="${(a + b) / 2}" y="${H - mb - 7}" font-size="12" text-anchor="middle" fill="var(--ink-mid)">${names[pts[i].why]}</text>`; }
+    i = k + 1; }
+  for (let v = y0; v <= y1 + 1e-9; v += step) h += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--border${v === 100 ? '-strong' : ''})"/><text x="${ml - 7}" y="${Y(v) + 4}" font-size="12" text-anchor="end" fill="var(--ink-mid)">${v}%</text>`;
+  const nx = small ? 4 : 6; for (let t = 0; t <= nx; t++) { const v = xa + (xb - xa) * t / nx; h += `<text x="${X(v)}" y="${H - mb + 15}" font-size="12" text-anchor="middle" fill="var(--ink-mid)">${len(v).toFixed(U === 'in' ? 3 : 2)}</text>`; }
+  h += `<text x="${(ml + W - mr) / 2}" y="${H - 5}" font-size="12" text-anchor="middle" fill="var(--ink-mid)">Center distance (${U})</text>`;
+  for (const s of S) h += `<path d="${pts.map((q, i) => (i ? 'L' : 'M') + X(q.c.aw).toFixed(1) + ' ' + Y(s[2](q.c)).toFixed(1)).join('')}" fill="none" stroke="var(${s[1]})" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if (!small) { const e = S.map(s => ({ n: s[0], v: Y(s[2](pts[pts.length - 1].c)) })).sort((a, b) => a.v - b.v); for (let k = 1; k < 3; k++) if (e[k].v - e[k - 1].v < 16) e[k].v = e[k - 1].v + 16; h += e.map(q => `<text x="${W - mr + 8}" y="${q.v + 4}" font-size="13" fill="var(--ink)">${q.n}</text>`).join(''); }
+  const mk = [[B.a, 'Standard'], [rec.pick.c.aw, 'Suggested']]; if (st.mode === 'own') mk.push([cur.aw, 'Yours']);
+  mk.sort((a, b) => a[0] - b[0]); if (mk.length > 1 && Math.abs(rec.pick.c.aw - B.a) < 1e-6) { mk.splice(mk.findIndex(q => q[1] === 'Suggested'), 1); mk.find(q => q[1] === 'Standard')[1] = 'Standard = suggested'; }
+  let last = -1e9, row = 0; for (const [v, n] of mk) { if (v < xa - 1e-6 || v > xb + 1e-6) continue; const x = X(v); row = x - last < 78 ? row + 1 : 0; last = x; h += `<line x1="${x}" x2="${x}" y1="${row ? 28 : 16}" y2="${H - mb}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="${n === 'Yours' ? '' : '4 3'}"/><text x="${x + 4}" y="${row ? 28 : 13}" font-size="12.5" font-weight="500" fill="var(--ink)" stroke="var(--parchment-dark)" stroke-width="3" paint-order="stroke">${n}</text>`; }
+  h += '<g id="hv" style="pointer-events:none"></g></svg>';
+  box.innerHTML = h + `<div class="legend">${S.map(s => `<span><i style="border-color:var(${s[1]})"></i>${s[0]}</span>`).join('')}</div>`;
+  const sv = box.firstChild, near = e => { const r = sv.getBoundingClientRect(), v = xa + ((e.clientX - r.left) * W / r.width - ml) / (W - ml - mr) * (xb - xa); return pts.reduce((a, q) => Math.abs(q.c.aw - v) < Math.abs(a.c.aw - v) ? q : a); };
+  sv.onpointermove = e => { const q = near(e), x = X(q.c.aw), bw = 214, bx = x + bw + 12 > W ? x - bw - 10 : x + 10;
+    $('hv').innerHTML = `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H - mb}" stroke="var(--ink-mid)"/>` + S.map(s => `<circle cx="${x}" cy="${Y(s[2](q.c))}" r="4.5" fill="var(${s[1]})" stroke="var(--parchment-dark)" stroke-width="2"/>`).join('') + `<rect x="${bx}" y="${mt + 4}" width="${bw}" height="${q.why ? 94 : 77}" rx="6" fill="var(--parchment)" stroke="var(--border-strong)"/><text x="${bx + 10}" y="${mt + 22}" font-size="12.5" font-weight="500" fill="var(--ink)">${L1(q.c.aw)}</text>` + S.map((s, i) => `<rect x="${bx + 10}" y="${mt + 32 + i * 16}" width="9" height="9" fill="var(${s[1]})"/><text x="${bx + 24}" y="${mt + 40 + i * 16}" font-size="12" fill="var(--ink)">${s[0]}: ${s[3](q.c)}</text>`).join('') + (q.why ? `<text x="${bx + 10}" y="${mt + 90}" font-size="12" fill="var(--red)">Breaks a limit: ${q.why}</text>` : ''); };
+  sv.onpointerleave = () => $('hv').innerHTML = '';
+  sv.onclick = e => { const q = near(e); Object.assign(st, { mode: 'own', src: 'x', link: true, x1: q.c.x1, x2: q.c.x2 }); update(); };
+
+}
+
+/* ── tables and cards ── */
+const LIM = ['pinion bending', 'gear bending', 'pinion surface', 'gear surface'];
+const tile = (l, v, u, hi, bad) => `<div class="stat${hi ? ' hi' : ''}"><div class="l">${l}</div><div class="v${bad ? ' flag' : ''}">${v}</div><div class="u">${u}</div></div>`;
+const tr = a => `<tr>${a.map(q => `<td>${q}</td>`).join('')}</tr>`;
+function tables() {
+  const c = cur, hel = P.beta > 0, of = (s, a) => U === 'in' ? `${sig(s / PSI / 1000)} of ${sig(a / PSI / 1000)} ksi` : `${sig(s)} of ${sig(a)} MPa`;
+  $('stats').innerHTML = tile('Torque capacity', tq(c.Tcap), st.mode === 'std' ? 'limited by ' + LIM[c.limit] : pct(c.Tcap, std.Tcap) + ' vs. standard', 1, c.cap < 1)
+    + tile('Contact ratio', CR(c).toFixed(2), hel ? `${c.ea.toFixed(2)} + ${c.eb.toFixed(2)} helix` : `standard ${std.ea.toFixed(2)}`)
+    + tile('Backlash', L1(c.jt), L2(c.jt), 0, c.jt < 0) + tile('Worst sliding ratio', slide(c.slide), 'lower wears less')
+    + tile('Pinion bending', c.SF1.toFixed(2), of(c.sF1, LD.sat1), 0, c.SF1 < 1) + tile('Gear bending', c.SF2.toFixed(2), of(c.sF2, LD.sat2), 0, c.SF2 < 1)
+    + tile('Pinion surface', c.SH1.toFixed(2), of(c.sH, LD.sac1), 0, c.SH1 < 1) + tile('Gear surface', c.SH2.toFixed(2), of(c.sH, LD.sac2), 0, c.SH2 < 1);
+  const cols = [['std', 'Standard', std], ['shift', 'Shifted', shf], ['rec', 'Suggested', rec.pick ? rec.pick.c : std]];
+  if (st.mode === 'own') cols.push(['own', 'Yours', cur]);
+  const R = [['Pinion modification x₁', q => sg(q.x1, 3)], ['Gear modification x₂', q => sg(q.x2, 3)], ['Center distance', q => L1(q.aw)], ['Working pressure angle', q => (q.awt / D2R).toFixed(2) + '°'], ['Contact ratio', q => CR(q).toFixed(2)], ['Worst sliding ratio', q => slide(q.slide)],
+    ['Bending safety, pinion / gear', q => `${q.SF1.toFixed(2)} / ${q.SF2.toFixed(2)}`], ['Surface safety, pinion / gear', q => `${q.SH1.toFixed(2)} / ${q.SH2.toFixed(2)}`], ['Torque capacity', q => tq(q.Tcap)], ['Separating load on shafts', q => frc(q.Wr)],
+    ['Problems', q => { const l = [q.under1 || q.under2 ? 'undercut' : '', q.foul1 || q.foul2 ? 'fillet contact' : '', q.ea < (q.conv ? 1 : 1.2) ? 'low contact ratio' : '', q.g1.tip < .295 * P.m || q.g2.tip < .295 * P.m ? 'thin tips' : '', q.jt < -1e-6 ? 'teeth overlap' : ''].filter(Boolean); return l.length ? `<span class="flag">${l.join('<br>')}</span>` : 'none'; }]];
+  $('compare').innerHTML = `<table><thead><tr><th></th>${cols.map(k => `<th class="${k[0] === st.mode ? 'on-col' : ''}">${k[1]}<br>${k[0] === st.mode ? '<span class="note">shown</span>' : `<button class="btn use" data-use="${k[0]}">Show</button>`}</th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr><td>${r[0]}</td>${cols.map(k => `<td class="${k[0] === st.mode ? 'on-col' : ''}">${r[1](k[2])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('compare').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { st.mode = b.dataset.use; update(); });
+  const kW = LD.T / 1000 * LD.rpm * Math.PI / 30 / 1000;
+  $('loads').innerHTML = `<table><tbody>${[['Pinion torque', tq(LD.T), tq2(LD.T)], ['Power', `${sig(kW / .74569987)} hp`, `${sig(kW)} kW`], ['Pitch-line speed', `${sig(c.vt * 196.850394)} ft/min`, `${sig(c.vt)} m/s`], ['Tangential load', frc(c.Wt), frc2(c.Wt)], ['Separating (radial) load', frc(c.Wr), frc2(c.Wr)], ...(hel ? [['Thrust (axial) load', frc(c.Wa), frc2(c.Wa)]] : []),
+    ['Pinion bending stress', str(c.sF1), str2(c.sF1)], ['Pinion bending limit', str(LD.sat1), str2(LD.sat1)], ['Gear bending stress', str(c.sF2), str2(c.sF2)], ['Gear bending limit', str(LD.sat2), str2(LD.sat2)], ['Contact stress', str(c.sH), str2(c.sH)], ['Pinion contact limit', str(LD.sac1), str2(LD.sac1)], ['Gear contact limit', str(LD.sac2), str2(LD.sac2)],
+    ['J, pinion / gear', c.J1.toFixed(3), c.J2.toFixed(3)], ['I / K<sub>v</sub>', c.I.toFixed(4), c.Kv.toFixed(3)]].map(tr).join('')}</tbody></table>`;
+  const g = [c.g1, c.g2], sp = g.map(q => spanMeasure(P, B, q)), D = [['Pitch diameter', q => both(2 * q.r)], ['Operating pitch diameter', (q, i) => both(2 * (i ? c.rw2 : c.rw1))], ['Outside diameter', q => both(2 * q.ra)], ['Root diameter', q => both(2 * q.rf)], ['Base diameter', q => both(2 * q.rb)],
+    ['Addendum', q => both(q.ra - q.r)], ['Change from standard', q => sg(len(q.ra - q.r - P.ha * P.m), dpl()) + ' ' + U], ['Dedendum', q => both(q.r - q.rf)], ['Change from standard', q => sg(len(q.r - q.rf - P.hf * P.m), dpl()) + ' ' + U], ['Tooth thickness at pitch circle', q => both(q.s)], ['Tip thickness', q => both(q.tip)],
+    ['Span measurement', (q, i) => sp[i].ok ? both(sp[i].W) : 'face too narrow'], ['Teeth spanned', (q, i) => sp[i].k], ['Root clearance to mate', (q, i) => both(i ? c.c2 : c.c1)], ['Smallest x without undercut', q => mn(q.xmin, 3)]];
+  if (hel) D.push(['Lead', q => both(2 * Math.PI * q.r / Math.tan(P.beta))], ['Twist over face width', q => (P.b * Math.tan(P.beta) / q.r / D2R).toFixed(3) + '°']);
+  $('dims').innerHTML = `<table><thead><tr><th></th><th>Pinion</th><th>Gear</th></tr></thead><tbody>${D.map(r => tr([r[0], ...g.map((q, i) => r[1](q, i))])).join('')}</tbody></table>${hel ? '<p class="note">The DXF is the end-face shape. Sweep it with the twist above, opposite hands on the two gears.</p>' : ''}`;
+}
+
+function controls() {
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === st.mode));
+  const set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+  set('x1n', mn(cur.x1, 3)); set('x2n', mn(cur.x2, 3)); $('x1r').value = cur.x1; $('x2r').value = cur.x2;
+  const r = $('ar'); r.min = B.a - .5 * P.m; r.max = B.a + 1.4 * P.m; r.value = cur.aw; set('an', len(cur.aw).toFixed(dpl())); $('an-u').textContent = U; $('link').checked = st.link;
+  const n = (g, w) => `Addendum ${L1(g.ra - g.r)}, dedendum ${L1(g.r - g.rf)}`;
+  $('x1note').textContent = n(cur.g1); $('x2note').textContent = n(cur.g2);
+  const d = cur.aw - B.a, e = cur.aw - cur.awFit;
+  $('anote').textContent = `${Math.abs(d) < 1e-5 ? 'Standard distance' : L1(Math.abs(d)) + (d > 0 ? ' wider' : ' closer') + ' than standard'}${!st.link && Math.abs(e) > 1e-5 ? `, and ${L1(Math.abs(e))} ${e > 0 ? 'wider' : 'closer'} than these teeth fit` : ''}`;
+}
+
+function update() {
+  const err = readInputs(); valid = false;
+  $('mesh-card').style.opacity = err ? .35 : 1;
+  if (err) { $('advice').textContent = 'Fix the inputs to see a suggestion.'; $('warnings').innerHTML = err.map(e => `<div class="warn bad">${e}</div>`).join(''); recKey = ''; return; }
+  design();
+  if (std.bad || !(std.ea > .2) || !std.g1 || !isFinite(std.Tcap) || !cur.g1 || !isFinite(cur.Tcap)) { $('advice').textContent = 'These gears cannot mesh. Try more teeth or a different addendum.'; $('warnings').innerHTML = ''; $('mesh-card').style.opacity = .35; recKey = ''; return; }
+  let a = 1e99, z = 0; for (let i = 0; i < 60; i++) { const t = lineLengths(i / 60).reduce((s, l) => s + l[4], 0); a = Math.min(a, t); z = Math.max(z, t); }
+  faceRange = z - a < 1e-3 * z ? 'This stays constant as the gears turn.' : `Range: ${L1(a)} to ${L1(z)}.`;
+  valid = true; advice(); warnings(); controls(); drawMesh(); drawStrip(); drawSweep(); tables();
+}
+
+/* ── events ── */
+document.querySelectorAll('.inputs input,.inputs select').forEach(e => e.addEventListener('input', update));
+$('modes').onclick = e => { if (e.target.dataset.m) { st.mode = e.target.dataset.m; update(); } };
+const own = o => { Object.assign(st, { mode: 'own' }, o); update(); };
+for (const i of ['1', '2']) {
+  const go = v => { if (!isFinite(v)) return; v = Math.max(-1, Math.min(1.2, v)); own({ src: 'x', ['x' + i]: v }); };
+  $('x' + i + 'r').oninput = e => go(+e.target.value);
+  $('x' + i + 'n').onchange = () => { const v = num('x' + i + 'n'); $('x' + i + 'n').blur(); isFinite(v) ? go(v) : controls(); };
+}
+$('ar').oninput = e => own({ src: st.link ? 'centre' : 'x', aw: +e.target.value });
+$('an').onchange = () => { const v = num('an') * (U === 'in' ? IN : 1); $('an').blur(); v > 0 ? own({ src: st.link ? 'centre' : 'x', aw: v }) : controls(); };
+$('link').onchange = e => own({ link: e.target.checked, src: 'centre', aw: cur.aw });
+$('zoom').onclick = e => { if (!e.target.dataset.z) return; st.zoom = e.target.dataset.z; $('zoom').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); drawMesh(); };
+$('slice').oninput = e => { st.y = +e.target.value; roll(); };
+$('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; for (const b of $('tabs').children) { b.classList.toggle('on', b === e.target); $(b.dataset.t).hidden = b !== e.target; } };
+$('roll').oninput = e => { st.tau = Math.min(.999, +e.target.value); roll(); };
+let t0 = 0; const tick = t => { if (!st.play) return; if (t0) { st.tau = (st.tau + Math.min(.05, (t - t0) / 4000)) % 1; $('roll').value = st.tau; roll(); } t0 = t; requestAnimationFrame(tick); };
+$('play').onclick = () => { st.play = !st.play; $('play').textContent = st.play ? 'Pause' : 'Play'; t0 = 0; if (st.play) requestAnimationFrame(tick); };
+
+/* ── DXF R12 ── */
+function dxf(which) {
+  const u = $('dxf-u').value, k = u === 'in' ? 1 / IN : 1, o = [], w = (c, v) => o.push(c, v), F = v => (v * k).toFixed(6), c = cur;
+  w(999, 'Units: ' + u); w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, u === 'in' ? 1 : 4); w(0, 'ENDSEC');
+  const LY = [['TOOTH_PROFILE', 7], ['PITCH_CIRCLE', 1], ['BASE_CIRCLE', 5], ['OUTSIDE_CIRCLE', 8], ['ROOT_CIRCLE', 8], ['CENTER', 3], ['LINE_OF_CONTACT', 6]];
+  w(0, 'SECTION'); w(2, 'TABLES'); w(0, 'TABLE'); w(2, 'LAYER'); w(70, LY.length); for (const [n, col] of LY) { w(0, 'LAYER'); w(2, n); w(70, 0); w(62, col); w(6, 'CONTINUOUS'); } w(0, 'ENDTAB'); w(0, 'ENDSEC');
+  w(0, 'SECTION'); w(2, 'ENTITIES');
+  const body = (g, rw, cy, rot, s) => {                                          // s = +1: tooth 0 points up
+    w(0, 'POLYLINE'); w(8, 'TOOTH_PROFILE'); w(66, 1); w(10, 0); w(20, 0); w(30, 0); w(70, 1);
+    for (const [r, a] of outline(g, 40, 48)) { w(0, 'VERTEX'); w(8, 'TOOTH_PROFILE'); w(10, F(r * Math.sin(a + rot))); w(20, F(cy + s * r * Math.cos(a + rot))); w(30, 0); }
+    w(0, 'SEQEND'); w(8, 'TOOTH_PROFILE');
+    for (const [n, r] of [['PITCH_CIRCLE', rw], ['BASE_CIRCLE', g.rb], ['OUTSIDE_CIRCLE', g.ra], ['ROOT_CIRCLE', g.rf]]) { w(0, 'CIRCLE'); w(8, n); w(10, 0); w(20, F(cy)); w(30, 0); w(40, F(r)); }
+    w(0, 'POINT'); w(8, 'CENTER'); w(10, 0); w(20, F(cy)); w(30, 0);
   };
+  if (which === 1) body(c.g1, c.rw1, 0, 0, 1); else if (which === 2) body(c.g2, c.rw2, 0, 0, 1);
+  else {                                                                         // pinion centre above gear centre at the origin
+    const [a1, a2] = meshAngles(c, c.C1 + .3 * B.pbt);
+    body(c.g2, c.rw2, 0, a2 * D2R, 1); body(c.g1, c.rw1, c.aw, -a1 * D2R, -1);
+    const e = q => [(q - c.C3) * Math.cos(c.awt), c.rw2 - (q - c.C3) * Math.sin(c.awt)], a = e(c.C1), b = e(c.C5);
+    w(0, 'LINE'); w(8, 'LINE_OF_CONTACT'); w(10, F(a[0])); w(20, F(a[1])); w(30, 0); w(11, F(b[0])); w(21, F(b[1])); w(31, 0);
+  }
+  w(0, 'ENDSEC'); w(0, 'EOF');
+  return { text: o.join('\r\n') + '\r\n', name: `${['', 'pinion_' + P.z1 + 'T', 'gear_' + P.z2 + 'T', `pair_${P.z1}x${P.z2}T`][which]}_${u}.dxf` };
+}
+$('dxf').onclick = () => { if (!valid) return; const f = dxf(+$('dxf-w').value), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.text], { type: 'application/dxf' })); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('size-u').addEventListener('change', () => { $('dxf-u').value = U; });
+
+/* ══════════════ Printed drawing set: pinion, gear, assembly ══════════════ */
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const d1 = v => len(v).toFixed(dpl()), d2 = v => U === 'in' ? v.toFixed(3) : (v / IN).toFixed(4), dt = v => `${d1(v)} [${d2(v)}]`;
+const tx = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 10.5}" text-anchor="${o.a || 'start'}" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+const hair = (x1, y1, x2, y2, ex = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width=".6" ${ex}/>`;
+const head = (x, y, a) => `<path d="M0 0L-8 2.6V-2.6Z" transform="translate(${x} ${y}) rotate(${a})" fill="#000"/>`;
+/* Horizontal dimension; ya, yb are where the extension lines start. Tight ones get outside arrows. */
+function dimH(x1, x2, y, ya, yb, t, o = {}) {
+  const w = t.length * 5.4 + 8, s = Math.sign(y - ya) || 1; let h = hair(x1, ya + 2 * s, x1, y + 4 * s) + hair(x2, yb + 2 * s, x2, y + 4 * s);
+  if (o.above) return h + (x2 - x1 > 26 ? hair(x1, y, x2, y) + head(x1, y, 180) + head(x2, y, 0) : hair(x1 - 16, y, x2 + 16, y) + head(x1, y, 0) + head(x2, y, 180)) + tx((x1 + x2) / 2, y - 5, t, { a: 'middle' });
+  if (x2 - x1 > w + 22) return h + hair(x1, y, x2, y) + head(x1, y, 180) + head(x2, y, 0) + tx((x1 + x2) / 2, y + 3.6, t, { a: 'middle' });
+  if (x2 - x1 > 26) h += hair(x1, y, x2 + 14, y) + head(x1, y, 180) + head(x2, y, 0); else h += hair(x1 - 16, y, x2 + 16, y) + head(x1, y, 0) + head(x2, y, 180);
+  return h + tx(o.xt || x2 + 19, y + 3.6, t);
+}
+function dimV(y1, y2, x, xa, t, side = 1) {                                    // label beside the line, to the right (1) or left (−1)
+  const [a, b] = t.split(' '), tight = y2 - y1 < 24, m = (y1 + y2) / 2, xt = x + 7 * side, an = side > 0 ? 'start' : 'end', s = Math.sign(x - xa);
+  return hair(xa, y1, x + 4 * s, y1) + hair(xa, y2, x + 4 * s, y2) + (tight ? hair(x, y1 - 14, x, y2 + 14) + head(x, y1, 90) + head(x, y2, -90) : hair(x, y1, x, y2) + head(x, y1, -90) + head(x, y2, 90)) + tx(xt, m - 1, a, { a: an }) + tx(xt, m + 11, b, { a: an });
+}
+const leader = (x, y, ex, ey, l1, l2) => { const a = Math.atan2(y - ey, x - ex) / D2R; return hair(x, y, ex, ey) + hair(ex, ey, ex + 8, ey) + head(x, y, a) + tx(ex + 11, ey - 1, l1) + tx(ex + 11, ey + 11, l2); };
+const fine = (g, s) => { let d = ''; outline(g, 30, 30).forEach(([r, a], i) => d += (i ? 'L' : 'M') + (r * Math.sin(a)).toFixed(4) + ' ' + (s * r * Math.cos(a)).toFixed(4)); return d + 'Z'; };
+const ring = (x, y, r, dash) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#000" stroke-width=".6" stroke-dasharray="${dash}"/>`;
+const PD = '9 3 2 3', BD = '3 3';
+const rows = a => `<table><tbody>${a.filter(Boolean).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+const sizeText = () => { const s = $('size').value.trim(), u = $('size-u').value; return u === 'dp' ? `${s} diametral pitch` : u === 'mod' ? `${s} mm module` : `${s} ${u === 'cpi' ? 'in' : 'mm'} circular pitch`; };
+const matText = i => $('mat' + i).selectedOptions[0].textContent;
+function titleBlock(name, n) {
+  const day = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return `<div class="tb"><div><small>Title</small>${esc($('title').value.trim() || `${P.z1} and ${P.z2} tooth gear pair`)}</div><div><small>Sheet</small>${name}</div><div><small>Dimensions</small>${U === 'in' ? 'inches [millimeters]' : 'millimeters [inches]'}</div><div><small>Date, jphili.com</small>${day}</div><div><small>Page</small>${n} of 3</div></div>`;
 }
 
-function downloadDXF() {
-  if (!G.geometry) { alert('Enter valid gear parameters above before downloading.'); return; }
-  const dxfText = buildDXF(G.geometry.outline, G.geometry.boreR, G.geometry.insUnits);
-  const blob = new Blob([dxfText], { type: 'application/dxf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'gear_N' + G.N + '_m' + fmt(G.mn_mm, 3) + '.dxf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+function gearSheet(i) {
+  const c = cur, g = i === 1 ? c.g1 : c.g2, z = g.z, sp = spanMeasure(P, B, g), hel = P.beta > 0, rw = i === 1 ? c.rw1 : c.rw2;
+  const hand = (i === 1) === ($('hand').value === 'R') ? 'right' : 'left', W = 970, H = 485;
+  const k = 140 / g.ra, R = g.ra * k, cx = 160, cy = 235;
+  let h = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  /* end view */
+  const even = !hel && sp.k % 2 === 0;
+  h += `<g transform="translate(${cx} ${cy}) scale(${k}) rotate(${even ? 180 / z : 0})"><path d="${fine(g, -1)}" fill="#f3f3f3" stroke="#000" stroke-width="${1.1 / k}" stroke-linejoin="round"/></g>`;
+  h += ring(cx, cy, g.r * k, PD) + ring(cx, cy, g.rb * k, BD) + hair(cx - 12, cy, cx + 12, cy) + hair(cx, cy - 12, cx, cy + 12);
+  h += dimH(cx - R, cx + R, cy + R + 26, cy, cy, `Outside ⌀${dt(2 * g.ra)}`);
+  const lead = (r, a, ey, n) => leader(cx + r * k * Math.cos(a * D2R), cy + r * k * Math.sin(a * D2R), cx + Math.max(R, 60) + 20, ey, n, `⌀${dt(2 * r)}`);
+  h += lead(g.r, -32, cy - R * .62 - 12, 'Pitch') + lead(g.rb, -4, cy - 4, 'Base') + lead(g.rf, 28, cy + R * .62 + 6, 'Root');
+  if (!hel) { const s = sp.W / 2 * k, yb = cy - Math.sqrt(Math.max(0, g.rb ** 2)) * k; h += dimH(cx - s, cx + s, cy - R - 20, yb, yb, `${dt(sp.W)} over ${sp.k} teeth`); }
+  /* side view, same scale */
+  const sx = 528, cutShort = P.b * k > 120, bw = cutShort ? 120 : P.b * k, x0 = sx - bw / 2;
+  h += `<rect x="${x0}" y="${cy - R}" width="${bw}" height="${2 * R}" fill="#f3f3f3" stroke="#000" stroke-width="1.1"/>` + [-1, 1].map(q => hair(x0 - 6, cy + q * g.r * k, x0 + bw + 6, cy + q * g.r * k, `stroke-dasharray="${PD}"`)).join('') + hair(x0 - 14, cy, x0 + bw + 14, cy, `stroke-dasharray="${PD}"`);
+  if (hel) { const dy = bw * Math.tan(P.beta) * (hand === 'right' ? 1 : -1); for (const q of [-14, 0, 14]) h += hair(x0, cy + 34 + q - dy / 2, x0 + bw, cy + 34 + q + dy / 2, 'stroke-width="1.2"'); h += tx(sx, cy - R - 12, `${$('helix').value}° ${hand} hand`, { a: 'middle' }); }
+  h += dimH(x0, x0 + bw, cy + R + 26, cy + R, cy + R, `Face ${dt(P.b)}`, { above: 1 }) + (cutShort ? tx(sx, cy + R + 42, 'width not to scale', { a: 'middle', s: 9.5 }) : '');
+  /* enlarged tooth */
+  const q = 150 / (g.ra - g.rf), tx0 = 790, yT = 150, Y = r => yT + (g.ra - r) * q, wv = 118, xAt = r => r * Math.sin(g.half(Math.max(r, g.rb))) * q, yAt = r => yT + (g.ra - r * Math.cos(g.half(Math.max(r, g.rb)))) * q;
+  h += `<defs><clipPath id="cp${i}"><rect x="${tx0 - wv}" y="${yT - 8}" width="${2 * wv}" height="196"/></clipPath></defs><g clip-path="url(#cp${i})"><g transform="translate(${tx0} ${yT + g.ra * q}) scale(${q})"><path d="${fine(g, -1)}" fill="#f3f3f3" stroke="#000" stroke-width="${1.3 / q}" stroke-linejoin="round"/></g>${ring(tx0, yT + g.ra * q, g.r * q, PD)}${ring(tx0, yT + g.ra * q, g.rb * q, BD)}${ring(tx0, yT + g.ra * q, g.rf * q, '')}${ring(tx0, yT + g.ra * q, g.ra * q, '')}</g>`;
+  h += dimH(tx0 - xAt(g.r), tx0 + xAt(g.r), yT - 58, yAt(g.r), yAt(g.r), `Thickness at pitch circle ${dt(g.s)}`, { above: 1 });
+  h += dimH(tx0 - xAt(g.ra), tx0 + xAt(g.ra), yT - 24, yT, yT, `Tip ${dt(2 * g.ra * g.half(g.ra))}`, { above: 1 });
+  h += dimV(Y(g.ra), Y(g.r), tx0 + wv + 4, tx0 + 6, dt(g.ra - g.r)) + dimV(Y(g.r), Y(g.rf), tx0 + wv + 4, tx0 + 6, dt(g.r - g.rf)) + dimV(Y(g.ra), Y(g.rf), tx0 - wv - 4, tx0 - 6, dt(g.ra - g.rf), -1);
+  h += tx(tx0, yT + 212, `Enlarged tooth${hel ? ', seen square to the shaft' : ''}`, { a: 'middle' }) + tx(tx0, yT + 227, 'Right: addendum above, dedendum below. Left: whole depth.', { a: 'middle', s: 9.5 }) + tx(tx0, yT + 241, 'Chain line: pitch circle. Dashed line: base circle.', { a: 'middle', s: 9.5 });
+  h += '</svg>';
+  const A = [['Teeth', z], ['Tooth size (normal)', sizeText()], ['Pressure angle (normal)', $('pa').value + '°'], ['Helix angle', hel ? `${$('helix').value}°, ${hand} hand` : 'spur'], ['Profile modification x', sg(g.x, 4)], ['Material', esc(matText(i))], ['Face width', dt(P.b)]];
+  const C = [['Outside diameter', dt(2 * g.ra)], ['Pitch diameter', dt(2 * g.r)], ['Operating pitch diameter', dt(2 * rw)], ['Base diameter', dt(2 * g.rb)], ['Root diameter', dt(2 * g.rf)], ['Start of involute diameter', dt(2 * g.rForm)], hel && ['Lead', dt(2 * Math.PI * g.r / Math.tan(P.beta))]];
+  const E = [['Addendum', dt(g.ra - g.r)], ['Dedendum', dt(g.r - g.rf)], ['Whole depth', dt(g.ra - g.rf)], ['Arc tooth thickness' + (hel ? ' (transverse)' : ''), dt(g.s)], [`Span over ${sp.k} teeth`, sp.ok ? dt(sp.W) : 'face too narrow'], ['Mate', `${i === 1 ? P.z2 : P.z1} teeth at ${d1(c.aw)} centers`], ['Cutter tip radius', dt(B.rho * P.m)]];
+  return `<section class="sheet"><div class="draw">${h}</div><div class="data">${rows(A)}${rows(C)}${rows(E)}</div><p style="padding:0 14px 5px">Nominal sizes, with backlash already taken out of the tooth thickness. Add tolerances before making. Bore, hub and keyway are not shown.</p>${titleBlock(i === 1 ? 'Pinion' : 'Gear', i)}</section>`;
 }
 
-function calcAll() {
-  calcSizing();
-  calcStress();
-  calcMating();
-  calcGeometry();
+function pairSheet() {
+  const c = cur, W = 560, H = 420, big = Math.max(c.g1.ra, c.g2.ra), tot = c.g1.ra + c.g2.ra + c.aw, k = Math.min(500 / tot, 280 / (2 * big)), cy = 215, xp = W / 2 - tot * k / 2 + c.g1.ra * k, xg = xp + c.aw * k, xm = xp + c.rw1 * k, top = cy - big * k, bot = cy + big * k;
+  const s = c.C1 + .3 * B.pbt, [a1, a2] = meshAngles(c, s);
+  const body = (g, a, sg, f, sw) => `<g transform="rotate(${a})"><path d="${fine(g, sg)}" fill="${f}" stroke="#000" stroke-width="${sw}" stroke-linejoin="round"/></g>`;
+  const pair = sw => `<g transform="translate(0 ${-c.rw1})">${body(c.g1, a1, 1, '#f6f6f6', sw)}</g><g transform="translate(0 ${c.rw2})">${body(c.g2, a2, -1, '#e4e4e4', sw)}</g>`;
+  let h = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g transform="translate(${xm} ${cy}) scale(${k}) rotate(-90)">${pair(1 / k)}</g>` + ring(xp, cy, c.rw1 * k, PD) + ring(xg, cy, c.rw2 * k, PD);
+  h += [[xp], [xg]].map(([x]) => hair(x - 9, cy, x + 9, cy) + hair(x, cy - 9, x, cy + 9)).join('');
+  const nar = 2 * c.rw1 * k < 175;
+  h += dimH(xg - c.rw2 * k, xg + c.rw2 * k, top - 18, cy, cy, `Gear operating pitch ⌀${dt(2 * c.rw2)}`, { above: 1 }) + dimH(xp - c.rw1 * k, xp + c.rw1 * k, top - (nar ? 42 : 18), cy, cy, `Pinion operating pitch ⌀${dt(2 * c.rw1)}`, { above: 1 });
+  h += dimH(xp, xg, bot + 22, cy + 10, cy + 10, `Center distance ${dt(c.aw)}`, { above: 1 }) + dimH(xp - c.g1.ra * k, xg + c.g2.ra * k, bot + 46, cy, cy, `Overall ${dt(tot)}`) + '</svg>';
+  /* contact detail */
+  const w2 = 330, h2 = 190, vh = 4.7 * B.mt, vw = vh * w2 / h2, px = vh / h2, at = q => [(q - c.C3) * Math.cos(c.awt), (q - c.C3) * Math.sin(c.awt)], A = at(c.C1), E = at(c.C5);
+  h += `<div style="display:flex;gap:12px;align-items:center;padding-left:8px"><svg viewBox="${-vw / 2} ${-vh / 2} ${vw} ${vh}" width="${w2}" height="${h2}" style="border:.6px solid #999;flex:none">${pair(1.1 * px)}<line x1="${A[0]}" y1="${A[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#000" stroke-width="${3 * px}"/>${[A, E].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${4 * px}" fill="#fff" stroke="#000" stroke-width="${1.4 * px}"/>`).join('')}<path d="M0 ${-6 * px}V${6 * px}M${-6 * px} 0H${6 * px}" stroke="#000" stroke-width="${1.2 * px}"/></svg><div><b style="font-weight:500">Contact detail</b><br>Heavy line: line of contact, ${dt(c.Z)} long.<br>Circles: where contact starts and ends.<br>Cross: pitch point.<br>Pinion above, driving.</div></div>`;
+  const tu = $('T-u').value, warn = [...$('warnings').querySelectorAll('.warn')].map(e => esc(e.textContent));
+  const I = [['Tooth size (normal)', sizeText()], ['Teeth, pinion / gear', `${P.z1} / ${P.z2}`], ['Pressure / helix angle', `${$('pa').value}° / ${$('helix').value || 0}°`], ['Face width', dt(P.b)], ['Cutter addendum / dedendum / tip', `${P.ha} / ${P.hf} / ${B.rho.toFixed(3)}`], ['Pinion load', `${esc($('T').value)} ${tu} at ${esc($('rpm').value)} rpm`], ['Pinion material', esc(matText(1))], ['Gear material', esc(matText(2))], ['Overload / distribution / quality', `${LD.Ko} / ${LD.Km} / Q${LD.Qv}`]];
+  const M = [['Modification x, pinion / gear', `${sg(c.x1, 4)} / ${sg(c.x2, 4)}`], ['Center distance', dt(c.aw)], ['Change from standard', `${sg(len(c.aw - B.a), dpl())} ${U}`], ['Working pressure angle', (c.awt / D2R).toFixed(3) + '°'], ['Contact ratio', P.beta > 0 ? `${c.eg.toFixed(2)} (${c.ea.toFixed(2)} profile + ${c.eb.toFixed(2)} helix)` : c.ea.toFixed(2)], ['Backlash at pitch circle', dt(c.jt)], ['Root clearance, pinion / gear', `${d1(c.c1)} / ${d1(c.c2)}`], ['Worst sliding, pinion / gear', `${slide(c.zeta1)} / ${slide(c.zeta2)}`]];
+  const S = [['Torque capacity at pinion', `${tq(c.Tcap)} (${LIM[c.limit]})`], ['Bending safety, pinion / gear', `${c.SF1.toFixed(2)} / ${c.SF2.toFixed(2)}`], ['Surface safety, pinion / gear', `${c.SH1.toFixed(2)} / ${c.SH2.toFixed(2)}`], ['Bending stress, pinion', `${str(c.sF1)} of ${str(LD.sat1)}`], ['Bending stress, gear', `${str(c.sF2)} of ${str(LD.sat2)}`], ['Contact stress', str(c.sH)], ['Allowable contact, pinion / gear', `${sig(U === 'in' ? LD.sac1 / PSI : LD.sac1)} / ${str(LD.sac2)}`], ['Tangential / separating load', `${frc(c.Wt)} / ${frc(c.Wr)}`], P.beta > 0 && ['Thrust load', frc(c.Wa)], ['J pinion / J gear / I', `${c.J1.toFixed(3)} / ${c.J2.toFixed(3)} / ${c.I.toFixed(3)}`], ['Pitch-line speed / Kv', `${U === 'in' ? sig(c.vt * 196.850394) + ' ft/min' : sig(c.vt) + ' m/s'} / ${c.Kv.toFixed(3)}`]];
+  return `<section class="sheet"><div class="draw"><div style="width:${W}px;flex:none">${h}</div><div style="flex:1;border-left:1px solid #000;min-width:0"><h3>Inputs</h3>${rows(I)}<h3>Mesh</h3>${rows(M)}<h3>Strength</h3>${rows(S)}</div></div>${warn.length ? `<div style="border-top:1px solid #000;padding:4px 10px"><b style="font-weight:500">Check:</b> ${warn.join(' ')}</div>` : ''}<p style="padding:3px 10px 4px;border-top:.5px solid #bbb">AGMA method, 10⁷ load cycles at 99% reliability. Scuffing, tip relief, rim thickness and shaft deflection are not included.</p>${titleBlock('Pair, inputs and strength', 3)}</section>`;
 }
+function buildSheets() { $('sheets').innerHTML = valid ? gearSheet(1) + gearSheet(2) + pairSheet() : '<p>Fix the inputs before printing.</p>'; }
+addEventListener('beforeprint', buildSheets);
+$('print').onclick = () => { buildSheets(); window.print(); };
 
-calcAll();
+
+
+const ro = new ResizeObserver(() => { if (valid) { drawMesh(); drawStrip(); drawSweep(); } });
+ro.observe($('mesh-svg')); ro.observe($('sweep'));
+update();
 </script>
 </body>
 </html>
